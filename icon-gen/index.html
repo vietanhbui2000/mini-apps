@@ -1799,30 +1799,28 @@
               <label class="row">
                 <span class="row-text">
                   <span>Squircle</span>
-                  <span class="row-sub">The rounded macOS icon shape</span>
                 </span>
                 <input class="switch" type="checkbox" role="switch" id="squircle" checked />
               </label>
               <label class="row">
                 <span class="row-text">
                   <span>Padding</span>
-                  <span class="row-sub">The margin from Apple’s icon grid</span>
                 </span>
                 <input class="switch" type="checkbox" role="switch" id="padding" checked />
               </label>
               <label class="row">
                 <span class="row-text">
                   <span>Shadow</span>
-                  <span class="row-sub">The soft drop shadow macOS icons use</span>
                 </span>
                 <input class="switch" type="checkbox" role="switch" id="shadow" checked />
               </label>
               <label class="row">
                 <span class="row-text">
                   <span>Edge light</span>
-                  <span class="row-sub">The glass rim on the squircle’s top and bottom edges</span>
+                  <span class="row-sub">Off by default — the Dock adds its own shine since macOS 27</span
+                  >
                 </span>
-                <input class="switch" type="checkbox" role="switch" id="edge-light" checked />
+                <input class="switch" type="checkbox" role="switch" id="edge-light" />
               </label>
             </div>
 
@@ -2079,7 +2077,8 @@
           manualBgEnabled: false,
           paddingEnabled: true,
           shadowEnabled: true,
-          edgeLightEnabled: true,
+          // Off by default: the macOS 27 Dock adds its own shine, so a baked rim stacks on it.
+          edgeLightEnabled: false,
           fittingMode: 'cover',
           squircleEnabled: true,
           bgEnabled: false,
