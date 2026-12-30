@@ -1,0 +1,3713 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Transcribe speech live or from a file, in over 70 languages. Runs on your device, so audio never leaves it."
+    />
+    <title>Speech to Text</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <meta name="theme-color" content="#fdf9ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14140c" media="(prefers-color-scheme: dark)" />
+
+    <!-- Fonts: Google Sans Flex, Material Symbols (subset) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND@100..1000,0..100&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=arrow_outward,audio_file,brightness_auto,check,close,code,content_copy,dark_mode,delete,delete_sweep,description,download,graphic_eq,info,light_mode,mic,more_vert,pause,person,play_arrow,schedule,stop,upload_file&display=block"
+    />
+
+    <style>
+      /* --- Tokens --- */
+      /* Color roles: Material Color Utilities, SchemeTonalSpot, seed #b3b100. */
+      :root {
+        color-scheme: light dark;
+        --primary: light-dark(#626117, #cccb75);
+        --on-primary: light-dark(#ffffff, #333200);
+        --primary-container: light-dark(#e9e78e, #4a4900);
+        --on-primary-container: light-dark(#4a4900, #e9e78e);
+        --secondary: light-dark(#616042, #cbc8a4);
+        --on-secondary: light-dark(#ffffff, #323218);
+        --secondary-container: light-dark(#e7e4bf, #49482d);
+        --on-secondary-container: light-dark(#49482d, #e7e4bf);
+        --tertiary: light-dark(#3e6656, #a4d0bc);
+        --on-tertiary: light-dark(#ffffff, #0c3729);
+        --tertiary-container: light-dark(#c0ecd8, #264e3f);
+        --on-tertiary-container: light-dark(#264e3f, #c0ecd8);
+        --error: light-dark(#ba1a1a, #ffb4ab);
+        --on-error: light-dark(#ffffff, #690005);
+        --error-container: light-dark(#ffdad6, #93000a);
+        --on-error-container: light-dark(#93000a, #ffdad6);
+        --surface: light-dark(#fdf9ec, #14140c);
+        --on-surface: light-dark(#1c1c14, #e6e2d5);
+        --on-surface-variant: light-dark(#48473a, #cac7b6);
+        --surface-dim: light-dark(#dddacd, #14140c);
+        --surface-bright: light-dark(#fdf9ec, #3a3930);
+        --surface-container-lowest: light-dark(#ffffff, #0f0f07);
+        --surface-container-low: light-dark(#f7f4e6, #1c1c14);
+        --surface-container: light-dark(#f2eee0, #202018);
+        --surface-container-high: light-dark(#ece8db, #2b2a22);
+        --surface-container-highest: light-dark(#e6e2d5, #36352c);
+        --outline: light-dark(#797869, #939181);
+        --outline-variant: light-dark(#cac7b6, #48473a);
+        --inverse-surface: light-dark(#313128, #e6e2d5);
+        --inverse-on-surface: light-dark(#f4f1e3, #313128);
+        --inverse-primary: light-dark(#cccb75, #626117);
+        --scrim: #000;
+
+        /* Shape */
+        --shape-xs: 4px;
+        --shape-sm: 8px;
+        --shape-md: 12px;
+        --shape-lg: 16px;
+        --shape-lg-plus: 20px;
+        --shape-xl: 28px;
+        --shape-full: 999px;
+
+        /* Motion: M3 Expressive springs (damping, stiffness) sampled into linear() */
+        --spring-fast: linear(
+          0,
+          0.089,
+          0.289,
+          0.519,
+          0.73,
+          0.894,
+          1.005,
+          1.068,
+          1.093,
+          1.092,
+          1.076,
+          1.055,
+          1.034,
+          1.016,
+          1.003,
+          0.996,
+          0.992,
+          0.991,
+          0.992,
+          1
+        );
+        --spring-fast-ms: 320ms;
+        --spring: linear(
+          0,
+          0.043,
+          0.144,
+          0.273,
+          0.407,
+          0.535,
+          0.648,
+          0.744,
+          0.822,
+          0.883,
+          0.928,
+          0.961,
+          0.984,
+          0.999,
+          1.008,
+          1.013,
+          1.015,
+          1.015,
+          1.014,
+          1.012,
+          1.01,
+          1.008,
+          1
+        );
+        --spring-ms: 360ms;
+        --spring-slow: linear(
+          0,
+          0.037,
+          0.125,
+          0.239,
+          0.362,
+          0.483,
+          0.593,
+          0.69,
+          0.772,
+          0.838,
+          0.891,
+          0.931,
+          0.961,
+          0.983,
+          0.997,
+          1.007,
+          1.012,
+          1.015,
+          1.015,
+          1.015,
+          1.013,
+          1.011,
+          1.01,
+          1.008,
+          1
+        );
+        --spring-slow-ms: 500ms;
+        --ease-effects: linear(
+          0,
+          0.122,
+          0.337,
+          0.537,
+          0.692,
+          0.801,
+          0.874,
+          0.922,
+          0.952,
+          0.971,
+          0.983,
+          0.99,
+          1
+        );
+        --effects-ms: 180ms;
+        --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+        /* Elevation */
+        --elevation-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+        --elevation-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+        --elevation-3: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
+
+        /* Type */
+        --font: 'Google Sans Flex', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+
+      /* --- Base --- */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background: var(--surface);
+        color: var(--on-surface);
+        font: 400 16px/24px var(--font);
+        letter-spacing: 0.5px;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+      }
+
+      button {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        opacity: 0.38;
+        cursor: default;
+      }
+
+      h1,
+      h2,
+      p,
+      ul {
+        margin: 0;
+        padding: 0;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--secondary);
+        outline-offset: 2px;
+      }
+
+      ::selection {
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .icon {
+        flex: none;
+        display: inline-block;
+        width: 1em;
+        overflow: hidden;
+        font-family: 'Material Symbols Rounded';
+        font-size: 24px;
+        font-weight: normal;
+        font-style: normal;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        white-space: nowrap;
+        direction: ltr;
+        font-feature-settings: 'liga';
+        font-variation-settings: 'FILL' 0;
+        user-select: none;
+        transition: font-variation-settings var(--effects-ms) var(--ease-effects);
+      }
+
+      /* --- State layer & ripple --- */
+      /* Any interactive surface gets .state: hover/focus/press overlays in its content color. */
+      .state {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+      }
+
+      .state::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: currentColor;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--effects-ms) linear;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .state:hover::before {
+          opacity: 0.08;
+        }
+      }
+
+      .state:focus-visible::before,
+      .state:active::before {
+        opacity: 0.1;
+      }
+
+      .ripple {
+        position: absolute;
+        border-radius: 50%;
+        background: currentColor;
+        pointer-events: none;
+        animation: ripple 600ms cubic-bezier(0.2, 0, 0, 1) forwards;
+      }
+
+      @keyframes ripple {
+        from {
+          transform: scale(0);
+          opacity: 0.14;
+        }
+        to {
+          transform: scale(1);
+          opacity: 0;
+        }
+      }
+
+      /* --- Buttons --- */
+      /* Pill corners are half the height (20px here, 24px in the 48px bottom bar), not
+         --shape-full: a press springs them smaller, and the spring's overshoot from 999px would
+         dip below zero and flash square corners. */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 24px;
+        border-radius: 20px;
+        font: 500 14px/20px var(--font);
+        letter-spacing: 0.1px;
+        white-space: nowrap;
+        transition: border-radius var(--spring-fast-ms) var(--spring-fast);
+      }
+
+      .btn:active {
+        border-radius: var(--shape-sm);
+      }
+
+      .btn .icon {
+        font-size: 20px;
+        margin-left: -8px;
+      }
+
+      .btn-filled {
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+
+      .btn-tonal {
+        background: var(--secondary-container);
+        color: var(--on-secondary-container);
+      }
+
+      .btn-text {
+        padding: 0 12px;
+        color: var(--primary);
+      }
+
+      .btn-text .icon {
+        margin-left: -4px;
+      }
+
+      .icon-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        flex: none;
+        border-radius: 20px;
+        color: var(--on-surface-variant);
+        transition:
+          border-radius var(--spring-fast-ms) var(--spring-fast),
+          background-color var(--effects-ms) linear,
+          color var(--effects-ms) linear;
+      }
+
+      .icon-btn:active {
+        border-radius: var(--shape-md);
+      }
+
+      /* --- App bar & page --- */
+      /* The bar stays pinned while the page scrolls. Its contents line up with the page column. */
+      .appbar {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background: var(--surface);
+        transition: box-shadow var(--spring-ms) linear;
+      }
+
+      /* A divider plus a soft shadow: content cards share the container colors, so a tint alone
+         would blend in. The divider keeps the edge visible in dark mode. */
+      .appbar.scrolled {
+        box-shadow:
+          0 1px 0 var(--outline-variant),
+          0 4px 12px rgb(0 0 0 / 0.08);
+      }
+
+      .appbar-inner,
+      .page {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-inline: 16px;
+      }
+
+      @media (min-width: 640px) {
+        .appbar-inner,
+        .page {
+          padding-inline: 24px;
+        }
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 64px;
+        margin-right: -8px;
+      }
+
+      .top-title {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        font: 400 22px/28px var(--font);
+        font-variation-settings: 'ROND' 100;
+        letter-spacing: 0;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      @media (min-width: 840px) {
+        .top-title {
+          font-size: 24px;
+          line-height: 32px;
+        }
+      }
+
+      /* Live or File switches the whole page, so it stays in the bar. Bar height: 64 + 40 + 12.
+         It lines up with the transcript column under it. */
+      .mode {
+        max-width: 760px;
+        margin: 0 auto;
+        padding-bottom: 12px;
+      }
+
+      /* --- Page --- */
+      /* One column at every width, as tall as the window: the language, then the transcript in
+         the space left, scrolling inside its card. Short windows (a phone on its side) scroll
+         the page instead of squeezing the card. */
+      body {
+        display: flex;
+        flex-direction: column;
+        height: max(100dvh, 600px);
+      }
+
+      .page {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 0;
+        max-width: 808px;
+        padding-top: 4px;
+        /* The bottom bar's height; its own top padding is the gap above the buttons. */
+        padding-bottom: calc(60px + max(12px, env(safe-area-inset-bottom)));
+        animation: enter var(--spring-slow-ms) var(--spring-slow) both;
+      }
+
+      @media (min-width: 900px) {
+        .page {
+          padding-bottom: 24px;
+        }
+      }
+
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+      }
+
+      .lang-row {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 64px;
+        padding: 12px 12px 12px 16px;
+        border-radius: var(--shape-lg-plus);
+        background: var(--surface-container);
+      }
+
+      /* Compact select */
+      .select {
+        position: relative;
+        display: inline-flex;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .select select {
+        max-width: 100%;
+        height: 40px;
+        padding: 0 40px 0 16px;
+        border: 0;
+        border-radius: 20px;
+        background: var(--secondary-container);
+        color: var(--on-secondary-container);
+        font: 500 14px/20px var(--font);
+        letter-spacing: 0.1px;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        appearance: none;
+      }
+
+      .select::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 14px;
+        width: 12px;
+        height: 12px;
+        background: var(--on-secondary-container);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+        translate: 0 -50%;
+        pointer-events: none;
+      }
+
+      .select:has(:disabled) {
+        opacity: 0.38;
+      }
+
+      .select select:disabled {
+        opacity: 1;
+        cursor: default;
+      }
+
+      /* --- Transcript --- */
+      .stage {
+        position: relative;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        border-radius: var(--shape-xl);
+        background: var(--surface-container);
+      }
+
+      /* The outline while a file is dragged in. It lies on top, because a border would cut the
+         scrolling text off before the card's edge. */
+      .stage::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 2px dashed transparent;
+        border-radius: inherit;
+        pointer-events: none;
+        transition: border-color var(--effects-ms) linear;
+      }
+
+      .dragging .stage::after {
+        border-color: var(--primary);
+      }
+
+      .transcript {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 24px 24px 36px;
+        border-radius: var(--shape-xl) var(--shape-xl) 0 0;
+        /* Text fades out above the status, slower and slower towards the edge so no cut shows.
+           The padding is as tall as the fade, so the last line is clear once you reach the
+           end. */
+        mask-image: linear-gradient(
+          to top,
+          transparent,
+          rgb(0 0 0 / 0.01) 6px,
+          rgb(0 0 0 / 0.04) 10px,
+          rgb(0 0 0 / 0.12) 15px,
+          rgb(0 0 0 / 0.28) 20px,
+          rgb(0 0 0 / 0.55) 26px,
+          rgb(0 0 0 / 0.85) 32px,
+          black 36px
+        );
+        font-size: 16px;
+        line-height: 24px;
+        overflow-wrap: anywhere;
+      }
+
+      /* The fade would cut the focus ring off, so the card shows it. */
+      .transcript:focus-visible {
+        outline: none;
+      }
+
+      .stage:has(.transcript:focus-visible) {
+        outline: 3px solid var(--secondary);
+        outline-offset: 2px;
+      }
+
+      /* Without timestamps a transcript is one of these; with them, several. dir="auto"
+         lays Arabic, Hebrew and others out right to left; pre-wrap keeps the paragraph breaks
+         the engine adds. */
+      .line {
+        white-space: pre-wrap;
+      }
+
+      .line.stamped {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 12px;
+      }
+
+      .line + .line {
+        margin-top: 8px;
+      }
+
+      /* As wide as the longest time, with --time characters, so all lines start together. */
+      .line time {
+        min-width: calc(var(--time) * (1ch + 0.4px));
+        color: var(--on-surface-variant);
+        font-size: 12px;
+        letter-spacing: 0.4px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* The word at the timeline's position, and its line's time. */
+      .word {
+        border-radius: 4px;
+      }
+
+      .word.now {
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+        box-shadow: 0 0 0 2px var(--primary-container);
+      }
+
+      .line.now time {
+        color: var(--primary);
+        -webkit-text-stroke: 0.4px; /* bolder at the same width, so the line stays put */
+      }
+
+      /* Words and times move the timeline when there's one. */
+      .seekable :is(.word, time) {
+        cursor: pointer;
+      }
+
+      @media (hover: hover) {
+        .seekable :is(.word, time):hover {
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
+      }
+
+      /* Words the engine may still change. */
+      .word.tail {
+        color: var(--on-surface-variant);
+      }
+
+      .stage-empty {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        width: 100%;
+        padding: 16px;
+        border-radius: inherit;
+        color: var(--on-surface-variant);
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0.25px;
+        text-align: center;
+      }
+
+      .stage-empty:disabled {
+        opacity: 1;
+      }
+
+      .stage-empty .icon {
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        border-radius: var(--shape-lg);
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+        font-size: 28px;
+      }
+
+      /* Plays back the recording or the file. It takes the wavy line's place, at the
+         same height, so the transcript above doesn't move. */
+      .timeline {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 44px;
+      }
+
+      .timeline .icon-btn {
+        background: var(--secondary-container);
+        color: var(--on-secondary-container);
+      }
+
+      /* M3 Expressive slider: a thick track with a slim handle and gaps around it. From --end on
+         it's faded: a canceled or failed job left that part without text. */
+      .slider {
+        flex: 1;
+        min-width: 0;
+        height: 44px;
+        margin: 0;
+        background: none;
+        cursor: pointer;
+        appearance: none;
+        --p: 50%;
+        --end: 100%;
+        --played-faded: color-mix(in srgb, var(--primary) 38%, transparent);
+        --rest-faded: color-mix(in srgb, var(--secondary-container) 38%, transparent);
+      }
+
+      .slider::-webkit-slider-runnable-track {
+        height: 16px;
+        border-radius: var(--shape-full);
+        background: linear-gradient(
+          to right,
+          var(--primary) min(var(--end), var(--p) - 6px),
+          var(--played-faded) min(var(--end), var(--p) - 6px) calc(var(--p) - 6px),
+          transparent calc(var(--p) - 6px) calc(var(--p) + 6px),
+          var(--secondary-container) calc(var(--p) + 6px) max(var(--end), var(--p) + 6px),
+          var(--rest-faded) max(var(--end), var(--p) + 6px)
+        );
+      }
+
+      .slider::-webkit-slider-thumb {
+        width: 4px;
+        height: 44px;
+        margin-top: -14px;
+        border-radius: 2px;
+        background: var(--primary);
+        appearance: none;
+        transition: width var(--spring-fast-ms) var(--spring-fast);
+      }
+
+      .slider:active::-webkit-slider-thumb {
+        width: 2px;
+      }
+
+      .slider::-moz-range-track {
+        height: 16px;
+        border-radius: var(--shape-full);
+        background: linear-gradient(
+          to right,
+          var(--secondary-container) var(--end),
+          var(--rest-faded) var(--end)
+        );
+      }
+
+      .slider::-moz-range-progress {
+        height: 16px;
+        border-radius: var(--shape-full);
+        background: var(--primary);
+      }
+
+      .slider::-moz-range-thumb {
+        width: 4px;
+        height: 44px;
+        border: 0;
+        border-radius: 2px;
+        background: var(--primary);
+      }
+
+      .slider:focus-visible {
+        outline: none;
+      }
+
+      .slider:focus-visible::-webkit-slider-thumb {
+        outline: 3px solid var(--secondary);
+        outline-offset: 2px;
+      }
+
+      /* What's happening, at the foot of the transcript card. */
+      .status {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: 4px;
+        padding: 0 24px 18px;
+      }
+
+      .status-line {
+        display: block;
+        width: 100%;
+        height: 44px;
+        overflow: visible;
+        color: var(--primary);
+      }
+
+      .wave,
+      .track {
+        fill: none;
+        stroke-linecap: round;
+        stroke-width: 4;
+      }
+
+      .wave {
+        stroke: currentColor;
+      }
+
+      .track {
+        stroke: var(--secondary-container);
+      }
+
+      /* What's going on, and at the other end, the language. */
+      .status-text {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        color: var(--on-surface-variant);
+        font-size: 12px;
+        line-height: 16px;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .status-text span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Only a long file name gets cut off, not the time, percentage or language. */
+      #status-amount {
+        flex: none;
+        margin-inline: -12px auto;
+      }
+
+      #status-language {
+        flex: none;
+        max-width: 65%;
+      }
+
+      /* The main action first, then Copy and Download: a bottom bar on phones and tablets, a
+         row under the transcript from 900px. */
+      .actionbar {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 3;
+        display: flex;
+        gap: 8px;
+        padding: 12px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+          max(16px, env(safe-area-inset-left));
+        background: var(--surface);
+      }
+
+      @media (min-width: 640px) {
+        .actionbar {
+          padding-inline: 24px;
+        }
+      }
+
+      .actionbar .btn {
+        height: 48px;
+        border-radius: 24px;
+      }
+
+      .actionbar .btn:active {
+        border-radius: var(--shape-md);
+      }
+
+      /* While recording, the main button splits into two equal halves: Pause and Stop. */
+      .main-group {
+        display: flex;
+        flex: 1;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .main-group .btn {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 0 12px;
+      }
+
+      #pause-btn {
+        border-start-end-radius: var(--shape-sm);
+        border-end-end-radius: var(--shape-sm);
+      }
+
+      #pause-btn:not([hidden]) + .btn {
+        border-start-start-radius: var(--shape-sm);
+        border-end-start-radius: var(--shape-sm);
+      }
+
+      /* Phones have room for the icons only; the labels stay for screen readers. */
+      @media (max-width: 599px) {
+        .actionbar .btn-tonal {
+          width: 48px;
+          padding: 0;
+          font-size: 0;
+          gap: 0;
+        }
+
+        .actionbar .btn-tonal .icon {
+          margin: 0;
+        }
+      }
+
+      @media (min-width: 900px) {
+        .actionbar {
+          position: static;
+          padding: 0;
+          background: none;
+        }
+
+        .actionbar .btn {
+          height: 56px;
+          border-radius: var(--shape-lg);
+          font-size: 16px;
+        }
+      }
+
+      @media (max-width: 899px) {
+        body > .snackbar {
+          bottom: 88px;
+        }
+      }
+
+      .stage-empty small {
+        max-width: 360px;
+        font-size: 12px;
+        line-height: 16px;
+        letter-spacing: 0.4px;
+      }
+
+      /* Connected button group (single choice) */
+      .seg {
+        display: flex;
+        gap: 2px;
+        width: 100%;
+      }
+
+      .seg label {
+        position: relative;
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 0;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: var(--shape-sm);
+        background: var(--secondary-container);
+        color: var(--on-secondary-container);
+        font: 500 14px/20px var(--font);
+        letter-spacing: 0.1px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          border-radius var(--spring-fast-ms) var(--spring-fast),
+          background-color var(--effects-ms) linear,
+          color var(--effects-ms) linear;
+      }
+
+      /* Ends use half the 40px height, not --shape-full: when corners on one edge add up to
+         more than its length, the browser shrinks them all, and the 8px inner corners would
+         flatten to square. */
+      .seg label:first-child {
+        border-top-left-radius: 20px;
+        border-bottom-left-radius: 20px;
+      }
+
+      .seg label:last-child {
+        border-top-right-radius: 20px;
+        border-bottom-right-radius: 20px;
+      }
+
+      .seg label:has(:checked) {
+        border-radius: 20px;
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+
+      .seg label:has(:checked) .icon {
+        font-variation-settings: 'FILL' 1;
+      }
+
+      .seg label:has(:focus-visible) {
+        outline: 3px solid var(--secondary);
+        outline-offset: 2px;
+      }
+
+      .seg label:active {
+        border-radius: var(--shape-md);
+      }
+
+      .seg .icon {
+        font-size: 18px;
+      }
+
+      /* The other mode, while a job runs. */
+      .seg label:has(:disabled) {
+        opacity: 0.38;
+        cursor: default;
+      }
+
+      .seg input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* --- About --- */
+      /* What the app is, who made it and where its source lives. Opened from the ⋮ menu. */
+      .about-head {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 24px 24px 16px;
+        text-align: center;
+      }
+
+      .about-icon {
+        width: 64px;
+        height: 64px;
+        margin-bottom: 8px;
+      }
+
+      .about-desc {
+        margin: 0;
+        color: var(--on-surface-variant);
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0.25px;
+      }
+
+      .about-list {
+        display: flex;
+        flex-direction: column;
+        padding: 0 8px;
+      }
+
+      .about-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 56px;
+        padding: 8px 16px;
+        border-radius: var(--shape-md);
+        color: var(--on-surface);
+        text-decoration: none;
+      }
+
+      .about-row > .icon {
+        flex: none;
+        color: var(--on-surface-variant);
+      }
+
+      .about-row .trail {
+        margin-left: auto;
+        font-size: 20px;
+      }
+
+      .about-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        font-size: 16px;
+        line-height: 24px;
+      }
+
+      .about-text small {
+        color: var(--on-surface-variant);
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0.25px;
+      }
+
+      /* --- Dialogs --- */
+      /* Native <dialog>: top layer, focus trap, Esc, and Android back via close watchers. */
+      .dialog {
+        flex-direction: column;
+        width: calc(100% - 32px);
+        max-width: 560px;
+        max-height: calc(100dvh - 48px);
+        padding: 0;
+        border: 0;
+        border-radius: var(--shape-xl);
+        background: var(--surface-container-high);
+        color: var(--on-surface);
+        box-shadow: var(--elevation-3);
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+        transition:
+          opacity var(--effects-ms) linear,
+          transform 200ms var(--ease-exit),
+          overlay 200ms allow-discrete,
+          display 200ms allow-discrete;
+      }
+
+      .dialog:focus-visible {
+        outline: none;
+      }
+
+      .dialog[open] {
+        display: flex;
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity var(--effects-ms) linear,
+          transform var(--spring-slow-ms) var(--spring-slow),
+          overlay var(--spring-slow-ms) allow-discrete,
+          display var(--spring-slow-ms) allow-discrete;
+      }
+
+      @starting-style {
+        .dialog[open] {
+          opacity: 0;
+          transform: translateY(24px) scale(0.96);
+        }
+      }
+
+      /* The exit fade matches the dialog's 200ms exit: a backdrop still fading when the
+         dialog leaves the top layer would vanish mid-fade. */
+      .dialog::backdrop {
+        background: rgb(0 0 0 / 0);
+        transition: background-color 200ms linear;
+      }
+
+      .dialog[open]::backdrop {
+        background: rgb(0 0 0 / 0.32);
+        transition: background-color var(--spring-ms) linear;
+      }
+
+      @starting-style {
+        .dialog[open]::backdrop {
+          background: rgb(0 0 0 / 0);
+        }
+      }
+
+      .dialog-title {
+        font: 400 24px/32px var(--font);
+        font-variation-settings: 'ROND' 100;
+        letter-spacing: 0;
+      }
+
+      .dialog-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 24px;
+      }
+
+      .dialog.confirm {
+        max-width: 400px;
+      }
+
+      .dialog-text {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 24px 24px 0;
+        color: var(--on-surface-variant);
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0.25px;
+      }
+
+      .dialog-text .dialog-title {
+        color: var(--on-surface);
+      }
+
+      /* Menu */
+      .menu {
+        position: fixed;
+        inset: auto;
+        min-width: 200px;
+        margin: 0;
+        padding: 8px 0;
+        border: 0;
+        border-radius: var(--shape-lg);
+        background: var(--surface-container-high);
+        color: var(--on-surface);
+        box-shadow: var(--elevation-2);
+        opacity: 0;
+        transform: scale(0.9);
+        transform-origin: top right;
+        /* Closing eases out in 200ms, like dialogs: a spring would keep the faded menu in the
+           top layer, catching clicks, until its bounce settled. */
+        transition:
+          opacity var(--effects-ms) linear,
+          transform 200ms var(--ease-exit),
+          overlay 200ms allow-discrete,
+          display 200ms allow-discrete;
+      }
+
+      .menu.up {
+        transform-origin: bottom right;
+      }
+
+      .menu:popover-open {
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity var(--effects-ms) linear,
+          transform var(--spring-fast-ms) var(--spring-fast),
+          overlay var(--spring-fast-ms) allow-discrete,
+          display var(--spring-fast-ms) allow-discrete;
+      }
+
+      @starting-style {
+        .menu:popover-open {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+      }
+
+      .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        height: 48px;
+        padding: 0 16px;
+        font-size: 14px;
+        letter-spacing: 0.25px;
+        text-align: left;
+      }
+
+      .menu-item .icon {
+        color: var(--on-surface-variant);
+        font-size: 20px;
+      }
+
+      /* Trailing supporting text, such as the current value of a setting. */
+      .menu-trail {
+        margin-left: auto;
+        color: var(--on-surface-variant);
+      }
+
+      .menu-item .check {
+        margin-left: auto;
+        color: var(--primary);
+        visibility: hidden;
+      }
+
+      .menu-item[aria-checked='true'] .check {
+        visibility: visible;
+      }
+
+      .menu-divider {
+        height: 1px;
+        margin: 8px 0;
+        background: var(--outline-variant);
+      }
+
+      /* --- Bottom sheets (phones) --- */
+      /* Below 600px, menus and the About dialog open as M3 modal bottom sheets, in thumb
+         reach. They stay the same popover or <dialog>, so tapping outside, Esc, Back and focus
+         work as before. Sheets slide with M3's emphasized decelerate curve: a spring's
+         overshoot would lift the sheet off the bottom edge. */
+      .sheet-handle {
+        display: none;
+      }
+
+      @media (max-width: 599px) {
+        .sheet-handle {
+          position: absolute;
+          top: 0;
+          right: 0;
+          left: 0;
+          z-index: 1;
+          display: grid;
+          place-items: center;
+          height: 32px;
+          cursor: grab;
+          touch-action: none;
+        }
+
+        .sheet-handle::before {
+          content: '';
+          width: 32px;
+          height: 4px;
+          border-radius: 2px;
+          background: var(--on-surface-variant);
+          opacity: 0.4;
+        }
+
+        .dialog.bottom-sheet {
+          width: 100%;
+          max-width: none;
+          max-height: calc(100dvh - 72px);
+          margin: auto 0 0;
+          padding: 16px 0 env(safe-area-inset-bottom);
+          border-radius: var(--shape-xl) var(--shape-xl) 0 0;
+          background: var(--surface-container-low);
+          opacity: 1;
+          transform: translateY(100%);
+          transition:
+            transform 200ms var(--ease-exit),
+            overlay 200ms allow-discrete,
+            display 200ms allow-discrete;
+        }
+
+        .dialog.bottom-sheet[open] {
+          transform: none;
+          transition:
+            transform 400ms cubic-bezier(0.05, 0.7, 0.1, 1),
+            overlay 400ms allow-discrete,
+            display 400ms allow-discrete;
+        }
+
+        @starting-style {
+          .dialog.bottom-sheet[open] {
+            opacity: 1;
+            transform: translateY(100%);
+          }
+        }
+
+        /* !important beats the position toggleMenu() writes inline for the dropdown. */
+        .menu {
+          inset: auto 0 0 !important;
+          width: 100%;
+          max-height: calc(100dvh - 72px);
+          overflow-y: auto;
+          padding: 32px 0 max(16px, env(safe-area-inset-bottom));
+          border-radius: var(--shape-xl) var(--shape-xl) 0 0;
+          background: var(--surface-container-low);
+          box-shadow: var(--elevation-1);
+          opacity: 1;
+          transform: translateY(100%);
+          transition:
+            transform 200ms var(--ease-exit),
+            overlay 200ms allow-discrete,
+            display 200ms allow-discrete;
+        }
+
+        .menu:popover-open {
+          transform: none;
+          transition:
+            transform 400ms cubic-bezier(0.05, 0.7, 0.1, 1),
+            overlay 400ms allow-discrete,
+            display 400ms allow-discrete;
+        }
+
+        @starting-style {
+          .menu:popover-open {
+            opacity: 1;
+            transform: translateY(100%);
+          }
+        }
+
+        .menu::backdrop {
+          background: rgb(0 0 0 / 0);
+          transition: background-color 200ms linear;
+        }
+
+        .menu:popover-open::backdrop {
+          background: rgb(0 0 0 / 0.32);
+        }
+
+        @starting-style {
+          .menu:popover-open::backdrop {
+            background: rgb(0 0 0 / 0);
+          }
+        }
+
+        .menu-item {
+          gap: 16px;
+          height: 56px;
+          padding: 0 24px;
+          font-size: 16px;
+          letter-spacing: 0.5px;
+        }
+
+        .menu-item .icon {
+          font-size: 24px;
+        }
+
+        .menu-divider {
+          margin-inline: 24px;
+        }
+      }
+
+      /* On phones the menu sheet dims the page, so the page should act covered too: a tap
+         outside lands on the page itself, which only closes the sheet, and nothing underneath
+         reacts (no ripple, press or click). The popover's backdrop doesn't block pointer
+         input on its own. Desktop dropdowns don't dim anything, so clicks there go through. */
+      @media (max-width: 599px) {
+        body:has(.menu:popover-open) :not(.menu, .menu *) {
+          pointer-events: none !important;
+        }
+
+        .menu:popover-open {
+          pointer-events: auto;
+        }
+      }
+
+      /* Snackbar */
+      .snackbar {
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: max-content;
+        max-width: calc(100vw - 32px);
+        min-height: 48px;
+        padding: 6px 8px 6px 16px;
+        border-radius: var(--shape-xs);
+        background: var(--inverse-surface);
+        color: var(--inverse-on-surface);
+        box-shadow: var(--elevation-3);
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0.25px;
+        opacity: 0;
+        visibility: hidden;
+        translate: -50% 16px;
+        transition:
+          opacity var(--effects-ms) linear,
+          translate var(--spring-ms) var(--spring),
+          visibility 0s linear var(--effects-ms);
+      }
+
+      .snackbar.show {
+        opacity: 1;
+        visibility: visible;
+        translate: -50% 0;
+        transition:
+          opacity var(--effects-ms) linear,
+          translate var(--spring-ms) var(--spring);
+      }
+
+      .snackbar:has(> #snackbar-action[hidden]) {
+        padding-inline: 16px;
+      }
+
+      #snackbar-text {
+        flex: 1;
+        padding: 8px 0;
+      }
+
+      .snackbar .btn-text {
+        color: var(--inverse-primary);
+      }
+
+      /* Circular reveal when toggling the theme */
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+      }
+
+      .reveal::view-transition-new(root) {
+        animation: reveal 500ms cubic-bezier(0.2, 0, 0, 1);
+      }
+
+      @keyframes reveal {
+        from {
+          clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+        }
+        to {
+          clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y));
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after,
+        ::backdrop {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+        }
+      }
+    </style>
+
+    <!-- Apply saved theme before first paint -->
+    <script>
+      try {
+        const saved = JSON.parse(localStorage.getItem('speech-to-text') || 'null');
+        const theme = saved && saved.theme;
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
+  </head>
+
+  <body>
+    <header class="appbar" id="appbar">
+      <div class="appbar-inner">
+        <div class="top">
+          <h1 class="top-title">Speech to Text</h1>
+          <button
+            class="icon-btn state"
+            id="more-btn"
+            type="button"
+            aria-label="More options"
+            title="More options"
+            aria-haspopup="menu"
+          >
+            <span class="icon" aria-hidden="true">more_vert</span>
+          </button>
+        </div>
+        <div class="mode">
+          <div class="seg" role="radiogroup" aria-label="What to transcribe">
+            <label
+              ><input type="radio" name="mode" value="live" checked /><span
+                class="icon"
+                aria-hidden="true"
+                >mic</span
+              >Live</label
+            >
+            <label
+              ><input type="radio" name="mode" value="file" /><span class="icon" aria-hidden="true"
+                >audio_file</span
+              >File</label
+            >
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="lang-row">
+        <label for="language">Language</label>
+        <span class="select"><select id="language"></select></span>
+      </div>
+
+      <div class="stage">
+        <div class="transcript" id="live-text" tabindex="0" aria-label="Transcript"></div>
+        <div class="transcript" id="file-text" tabindex="0" aria-label="Transcript" hidden></div>
+        <button class="stage-empty" id="empty" type="button">
+          <span class="icon" id="empty-icon" aria-hidden="true">mic</span>
+          <span id="empty-text"></span>
+          <small
+            >Audio never leaves your device. Each language’s model downloads the first time you use
+            it, about 30 to 40 MB.</small
+          >
+        </button>
+        <div class="status" id="status-box" hidden>
+          <svg class="status-line" id="line" aria-hidden="true">
+            <path class="track" id="line-track" />
+            <path class="wave" id="line-wave" />
+          </svg>
+          <div class="timeline" id="timeline" hidden>
+            <button class="icon-btn state" id="play-btn" type="button">
+              <span class="icon" id="play-icon" aria-hidden="true">play_arrow</span>
+            </button>
+            <input
+              class="slider"
+              id="slider"
+              type="range"
+              min="0"
+              step="any"
+              value="0"
+              aria-label="Position in the audio"
+            />
+          </div>
+          <p class="status-text">
+            <span id="status-job"></span><span id="status-amount"></span
+            ><span id="status-language"></span>
+          </p>
+        </div>
+      </div>
+
+      <div class="actionbar">
+        <div class="main-group">
+          <button class="btn btn-filled state" id="pause-btn" type="button" hidden>
+            <span class="icon" id="pause-icon" aria-hidden="true">pause</span
+            ><span id="pause-label">Pause</span>
+          </button>
+          <button class="btn btn-filled state" id="main-btn" type="button">
+            <span class="icon" id="main-icon" aria-hidden="true">mic</span
+            ><span id="main-label">Start</span>
+          </button>
+        </div>
+        <button class="btn btn-tonal state" id="copy-btn" type="button" title="Copy" disabled>
+          <span class="icon" aria-hidden="true">content_copy</span>Copy
+        </button>
+        <button
+          class="btn btn-tonal state"
+          id="download-btn"
+          type="button"
+          title="Download"
+          disabled
+        >
+          <span class="icon" aria-hidden="true">download</span>Download
+        </button>
+      </div>
+    </main>
+
+    <!-- Menus -->
+    <div class="menu" id="more-menu" popover role="menu">
+      <button class="menu-item state" id="timestamps-btn" type="button" role="menuitemcheckbox">
+        <span class="icon" aria-hidden="true">schedule</span>Timestamps
+        <span class="icon check" aria-hidden="true">check</span>
+      </button>
+      <button class="menu-item state" id="clear-btn" type="button" role="menuitem">
+        <span class="icon" aria-hidden="true">delete_sweep</span>Clear transcript
+      </button>
+      <button class="menu-item state" id="delete-models-btn" type="button" role="menuitem">
+        <span class="icon" aria-hidden="true">delete</span>Delete models
+        <span class="menu-trail" id="models-size"></span>
+      </button>
+      <div class="menu-divider" role="separator"></div>
+      <button class="menu-item state" id="theme-btn" type="button" role="menuitem">
+        <span class="icon" id="theme-icon" aria-hidden="true">brightness_auto</span>Theme
+        <span class="menu-trail" id="theme-name">Auto</span>
+      </button>
+      <button class="menu-item state" id="about-btn" type="button" role="menuitem">
+        <span class="icon" aria-hidden="true">info</span>About
+      </button>
+    </div>
+
+    <div class="menu" id="download-menu" popover role="menu">
+      <button class="menu-item state" type="button" role="menuitem" data-download="both">
+        <span class="icon" aria-hidden="true">download</span>Transcript and audio
+      </button>
+      <button class="menu-item state" type="button" role="menuitem" data-download="text">
+        <span class="icon" aria-hidden="true">description</span>Transcript only
+      </button>
+      <button class="menu-item state" type="button" role="menuitem" data-download="audio">
+        <span class="icon" aria-hidden="true">graphic_eq</span>Audio only
+      </button>
+    </div>
+
+    <dialog class="dialog bottom-sheet" id="about" aria-labelledby="about-title">
+      <div class="about-head">
+        <img class="about-icon" src="favicon.svg" alt="" width="64" height="64" />
+        <h2 class="dialog-title" id="about-title">Speech to Text</h2>
+        <p class="about-desc">Transcribe speech live or from a file, right on your device.</p>
+      </div>
+      <div class="about-list">
+        <div class="about-row">
+          <span class="icon" aria-hidden="true">person</span>
+          <span class="about-text"><small>Made by</small>Việt Anh Bùi</span>
+        </div>
+        <a
+          class="about-row state"
+          href="https://github.com/dkaraush/tinyasr"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="icon" aria-hidden="true">graphic_eq</span>
+          <span class="about-text"><small>Speech recognition</small>TinyASR</span>
+          <span class="icon trail" aria-hidden="true">arrow_outward</span>
+        </a>
+        <a
+          class="about-row state"
+          href="https://github.com/vietanhbui2000/mini-apps/tree/main/speech-to-text"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="icon" aria-hidden="true">code</span>
+          <span class="about-text"><small>Source code</small>GitHub</span>
+          <span class="icon trail" aria-hidden="true">arrow_outward</span>
+        </a>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-text state" type="button" data-close>Close</button>
+      </div>
+    </dialog>
+
+    <dialog class="dialog confirm" id="replace" aria-labelledby="replace-title">
+      <div class="dialog-text">
+        <h2 class="dialog-title" id="replace-title"></h2>
+        <p id="replace-text"></p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-text state" type="button" data-close>Cancel</button>
+        <button class="btn btn-text state" id="replace-btn" type="button"></button>
+      </div>
+    </dialog>
+
+    <!-- Snackbar -->
+    <div class="snackbar" id="snackbar" role="status" aria-live="polite">
+      <span id="snackbar-text"></span>
+      <button class="btn btn-text state" id="snackbar-action" type="button"></button>
+    </div>
+
+    <input type="file" id="file-input" accept="audio/*,video/*" hidden />
+    <div id="probe" hidden></div>
+
+    <!-- Microphone audio to 16 kHz mono, in 40 ms pieces. Each output sample averages the input
+         it covers, which works at any device rate and softens the pitches 16 kHz can't hold.
+         (An AudioContext set to 16 kHz can't take a microphone in Firefox.) -->
+    <script type="text/js-worklet" id="worklet-src">
+      registerProcessor(
+        'to-16k',
+        class extends AudioWorkletProcessor {
+          ratio = sampleRate / 16000; // input samples per output sample
+          room = this.ratio; // how much input the current output sample still takes
+          sum = 0;
+          out = new Float32Array(640);
+          filled = 0;
+
+          process([channels]) {
+            if (!channels.length) return true;
+            for (let i = 0; i < channels[0].length; i++) {
+              let value = 0;
+              for (const channel of channels) value += channel[i];
+              value /= channels.length;
+              let left = 1; // the part of this input sample not used yet
+              while (left >= this.room) {
+                left -= this.room;
+                this.emit((this.sum + value * this.room) / this.ratio);
+                this.sum = 0;
+                this.room = this.ratio;
+              }
+              this.sum += value * left;
+              this.room -= left;
+            }
+            return true;
+          }
+
+          emit(value) {
+            this.out[this.filled++] = value;
+            if (this.filled < this.out.length) return;
+            this.port.postMessage(this.out, [this.out.buffer]);
+            this.out = new Float32Array(640);
+            this.filled = 0;
+          }
+        },
+      );
+    </script>
+
+    <!-- Recognizes speech off the main thread, started from a Blob URL to keep the app in one
+         file. It does one job at a time, a live recording or a file. The page cancels a job by
+         stopping the worker. -->
+    <script type="text/js-worker" id="worker-src">
+      // TinyASR's engine and models, pinned to one release so they always match each other.
+      const ENGINE =
+        'https://cdn.jsdelivr.net/gh/dkaraush/tinyasr@c2e03f26442ab2e4b9e14c3919a85eede2f86d84/web/';
+      const MODELS =
+        'https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/';
+      const MODEL_CACHE = 'speech-to-text-models'; // the page deletes it from the ⋮ menu
+      const RATE = 16000;
+      // Beam widths, how many readings the engine weighs: 1 keeps up with live speech on slow
+      // phones, 0 is its default (4), a little more accurate for files.
+      const LIVE_BEAM = 1;
+      const FILE_BEAM = 0;
+      // Live detection: how likely a language must be to start with it, after this many seconds
+      // of speech. A short clip needs a surer answer; from 5 seconds the likeliest will do, so
+      // the words never keep you waiting.
+      const START_BARS = [
+        { after: 5, sure: 0 },
+        { after: 3, sure: 0.55 },
+        { after: 2, sure: 0.75 },
+        { after: 1, sure: 0.85 },
+      ];
+      // Two more looks, having heard more, replace the language if another now scores higher
+      // than it did and at least this much.
+      const RECHECKS = [8, 15];
+      const SWITCH_SURE = 0.6;
+      const MIN_SPEECH = 0.3; // seconds; less says nothing about the language
+      const FILE_SPEECH = 30; // seconds of a file's speech the detector hears, its maximum
+      // A module using one relaxed SIMD instruction: valid only where the faster build runs.
+      const RELAXED_SIMD = new Uint8Array([
+        0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 15, 1, 13, 0, 65, 1,
+        253, 15, 65, 2, 253, 15, 253, 128, 2, 11,
+      ]);
+
+      let x = null; // the engine's WebAssembly exports
+      let vad = null; // Silero VAD's bytes, which tell speech from silence and noise
+      let paragraphs = null; // the paragraph model's bytes
+      let detector = 0; // pointer to the language detector
+      let model = null; // { file, pointer }, the one language model in memory
+      let packs = {}; // language code → model file
+      let live = null; // the live recording, see startLive()
+      let session = 0; // pointer to its recognizer
+      let pumping = false;
+
+      self.onmessage = async ({ data }) => {
+        try {
+          if (data.type === 'live') {
+            packs = data.packs;
+            startLive(data.lang);
+            await pump();
+          } else if (data.type === 'audio' && live) {
+            live.pending.push(data.pcm);
+            if (!live.settled) {
+              live.audio.push(data.pcm);
+              live.length += data.pcm.length;
+            }
+            await pump();
+          } else if (data.type === 'stop' && live) {
+            live.stopped = true;
+            await pump();
+          } else if (data.type === 'file') {
+            packs = data.packs;
+            await transcribeFile(data.pcm, data.lang);
+          }
+        } catch (err) {
+          live = null;
+          const stage = err instanceof DownloadError ? 'download' : 'engine';
+          postMessage({ type: 'error', stage, message: String(err?.message || err) });
+        }
+      };
+
+      // Downloads -----------------------------------------------------------------------
+
+      class DownloadError extends Error {}
+
+      // Files are kept in the app's own Cache Storage so ⋮ → Delete models can remove them. With
+      // storage blocked, they come from the network each time.
+      async function getFile(url, onProgress) {
+        let cache = null;
+        try {
+          cache = await caches.open(MODEL_CACHE);
+          const hit = await cache.match(url);
+          if (hit) return await hit.blob();
+        } catch (err) {
+          cache = null;
+        }
+        let blob;
+        try {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`${response.status} for ${url}`);
+          const total = Number(response.headers.get('content-length'));
+          const parts = [];
+          let loaded = 0;
+          for (const reader = response.body.getReader(); ; ) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            parts.push(value);
+            loaded += value.length;
+            onProgress?.(loaded, total);
+          }
+          blob = new Blob(parts);
+        } catch (err) {
+          throw new DownloadError(err.message);
+        }
+        await cache?.put(url, new Response(blob)).catch(() => {});
+        return blob;
+      }
+
+      async function getModelFile(name, onProgress) {
+        const blob = await getFile(`${MODELS}${name}.gz`, onProgress);
+        const unpacked = blob.stream().pipeThrough(new DecompressionStream('gzip'));
+        return new Uint8Array(await new Response(unpacked).arrayBuffer());
+      }
+
+      async function loadEngine() {
+        if (x) return;
+        postMessage({ type: 'loading' });
+        const build = WebAssembly.validate(RELAXED_SIMD) ? 'tinyasr-relaxed' : 'tinyasr';
+        const [wasm, vadBytes, paragraphBytes] = await Promise.all([
+          getFile(`${ENGINE}${build}.wasm`).then((blob) => blob.arrayBuffer()),
+          getModelFile('silero_vad.onnx'),
+          getModelFile('tinypar.tpar'),
+        ]);
+        const now = () => performance.now() / 1000;
+        const { instance } = await WebAssembly.instantiate(wasm, { env: { now } });
+        x = instance.exports;
+        vad = vadBytes;
+        paragraphs = paragraphBytes;
+      }
+
+      async function loadDetector() {
+        if (detector) return;
+        postMessage({ type: 'loading' });
+        const data = await getModelFile('tinylid.bin');
+        detector = withBytes(data, (p) => x.tinylid_load(p, data.length));
+        const ok = detector && withBytes(vad, (p) => x.tinylid_set_vad(detector, p, vad.length));
+        if (ok !== 0) throw new Error('Couldn’t load the language detector');
+      }
+
+      // Loads the model for a language. Only one stays in memory (about 120 MB); going back to
+      // another reads it from the cache.
+      async function loadModel(lang) {
+        const file = packs[lang];
+        if (model?.file === file) return;
+        postMessage({ type: 'loading', lang });
+        const data = await getModelFile(file, (loaded, total) =>
+          postMessage({ type: 'loading', lang, loaded, total }),
+        );
+        x.tinyasr_free(model?.pointer || 0);
+        model = null;
+        const pointer = withBytes(data, (p) =>
+          withBytes(vad, (v) =>
+            create((err, size) => x.tinyasr_load(p, data.length, v, vad.length, err, size)),
+          ),
+        );
+        model = { file, pointer };
+        withBytes(paragraphs, (p) =>
+          create((err, size) => x.tinyasr_set_para(pointer, p, paragraphs.length, err, size)),
+        );
+      }
+
+      // Engine calls --------------------------------------------------------------------
+
+      // The engine's memory moves when it grows, so every access takes a fresh view.
+      function withBytes(data, use) {
+        const p = x.tinyasr_alloc(data.length);
+        new Uint8Array(x.memory.buffer).set(data, p);
+        try {
+          return use(p);
+        } finally {
+          x.tinyasr_dealloc(p, data.length);
+        }
+      }
+
+      function withPcm(pcm, use) {
+        return withBytes(new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength), use);
+      }
+
+      function withText(text, use) {
+        return withBytes(new TextEncoder().encode(`${text}\0`), use);
+      }
+
+      function readText(p) {
+        const memory = new Uint8Array(x.memory.buffer);
+        return new TextDecoder().decode(memory.subarray(p, memory.indexOf(0, p)));
+      }
+
+      // Runs a call that returns 0 on failure and writes the reason to a buffer.
+      function create(make) {
+        return withBytes(new Uint8Array(512), (err) => {
+          const result = make(err, 512);
+          if (!result) throw new Error(readText(err) || 'The speech engine failed');
+          return result;
+        });
+      }
+
+      // Only the speech in the audio, without silence, music and noise.
+      function speechIn(pcm) {
+        return withPcm(pcm, (p) =>
+          withBytes(new Uint8Array(pcm.byteLength), (out) => {
+            const length = Number(x.tinylid_speech(detector, p, pcm.length, out));
+            return new Float32Array(x.memory.buffer, out, Math.max(0, length)).slice();
+          }),
+        );
+      }
+
+      // The likeliest of the app's languages, { lang, p }, or null without speech. Of a
+      // language's written variants the detector returns the first listed, the app's default.
+      function detect(speech) {
+        return withPcm(speech, (p) =>
+          withText(Object.keys(packs).join(), (codes) =>
+            withBytes(new Uint8Array(36), (out) => {
+              const sure = out + 32;
+              const found = x.tinylid_detect(detector, p, speech.length, codes, out, 32, sure);
+              if (found !== 1) return null;
+              return { lang: readText(out), p: new Float32Array(x.memory.buffer, sure, 1)[0] };
+            }),
+          ),
+        );
+      }
+
+      // Live ----------------------------------------------------------------------------
+
+      function startLive(lang) {
+        live = {
+          lang, // null until detected
+          settled: Boolean(lang), // the language is final
+          pending: [], // audio the recognizer hasn't heard
+          audio: [], // all of it so far, until the language is settled
+          length: 0, // samples in `audio`
+          skipped: 0, // samples dropped from its start, before anyone spoke
+          checked: 0, // `length` at the last look at the language
+          sure: 0, // how likely `lang` was when it was detected
+          rechecks: [...RECHECKS],
+          stopped: false,
+        };
+      }
+
+      // Works through what has arrived. Audio keeps coming in while a model downloads, and is
+      // caught up on after; a call that finds this running leaves the rest to it.
+      async function pump() {
+        if (pumping) return;
+        pumping = true;
+        try {
+          while (live) {
+            if (!x) await loadEngine();
+            else if (!live.settled && !detector) await loadDetector();
+            else if (live.lang && !session) await openSession();
+            else if (!live.settled && (live.stopped || live.length - live.checked >= RATE / 2)) {
+              const guess = checkLanguage();
+              if (guess) {
+                closeSession();
+                live.lang = guess.lang;
+                live.sure = guess.p;
+                live.pending = [...live.audio];
+                if (live.settled) live.audio = [];
+                await openSession();
+              } else if (live.settled) live.audio = [];
+            } else if (session && live.pending.length) {
+              const pcm = join(live.pending.splice(0, 25)); // up to a second
+              const events = withPcm(pcm, (p) => x.tinyasr_session_push(session, p, pcm.length));
+              postMessage({ type: 'events', events: JSON.parse(readText(events)) });
+            } else if (live.stopped) {
+              if (session) {
+                const events = readText(x.tinyasr_session_finish(session));
+                postMessage({ type: 'events', events: JSON.parse(events) });
+                closeSession();
+              }
+              postMessage({ type: 'done' });
+              live = null;
+            } else break;
+          }
+        } finally {
+          pumping = false;
+        }
+      }
+
+      async function openSession() {
+        await loadModel(live.lang);
+        session = withText(live.lang, (lang) =>
+          create((err, size) =>
+            x.tinyasr_session_new(
+              model.pointer,
+              lang,
+              x.tinyasr_clock(),
+              LIVE_BEAM,
+              0,
+              err,
+              size,
+            ),
+          ),
+        );
+        // Also tells the page to drop words recognized in an earlier, wrong language.
+        postMessage({ type: 'language', lang: live.lang, offset: live.skipped / RATE });
+      }
+
+      function closeSession() {
+        x.tinyasr_session_free(session);
+        session = 0;
+      }
+
+      // Returns a language { lang, p } to use from here, replaying the recording, or null to go
+      // on as is. Nothing is transcribed until one is likely enough, so a hasty guess doesn't
+      // download the wrong model.
+      function checkLanguage() {
+        // A minute in with a language, mostly pauses: it stays, so the recording can be let go.
+        if (live.lang && live.length > 60 * RATE) {
+          live.settled = true;
+          return null;
+        }
+        const speech = speechIn(join(live.audio));
+        const seconds = speech.length / RATE;
+        live.checked = live.length;
+        if (seconds < MIN_SPEECH) {
+          if (live.stopped) live.settled = true;
+          // Nobody has spoken yet: keep just the last 2 seconds.
+          else if (!live.lang && live.length > 10 * RATE) {
+            live.audio = [join(live.audio).slice(-2 * RATE)];
+            live.skipped += live.length - live.audio[0].length;
+            live.length = live.checked = live.audio[0].length;
+            live.pending = [];
+          }
+          return null;
+        }
+        if (!live.lang) {
+          const bar = START_BARS.find(({ after }) => seconds >= after);
+          // Stopped, or a minute with hardly any speech: take the likeliest.
+          const last = live.stopped || live.length > 60 * RATE;
+          if (live.stopped) live.settled = true;
+          if (!bar && !last) return null;
+          const guess = detect(speech);
+          return guess && (last || guess.p >= bar.sure) ? guess : null;
+        }
+        if (!live.stopped && seconds < live.rechecks[0]) return null;
+        live.rechecks.shift();
+        live.settled = live.stopped || !live.rechecks.length;
+        const guess = detect(speech);
+        if (!guess || guess.lang === live.lang) return null;
+        return guess.p >= Math.max(SWITCH_SURE, live.sure) ? guess : null;
+      }
+
+      // Files ---------------------------------------------------------------------------
+
+      async function transcribeFile(pcm, lang) {
+        await loadEngine();
+        if (!lang) {
+          await loadDetector();
+          lang = detect(openingSpeech(pcm))?.lang;
+          if (!lang) return postMessage({ type: 'done' });
+        }
+        await loadModel(lang);
+        postMessage({ type: 'language', lang, offset: 0 });
+        const file = withText(lang, (p) =>
+          create((err, size) => x.tinyasr_file_new(model.pointer, p, FILE_BEAM, err, size)),
+        );
+        const drain = () => {
+          for (let p; (p = x.tinyasr_file_next(file)); ) {
+            const words = JSON.parse(readText(p));
+            postMessage({ type: 'events', events: [{ type: 'commit', words }] });
+          }
+        };
+        const step = 5 * RATE;
+        for (let at = 0; at < pcm.length; at += step) {
+          const part = pcm.subarray(at, at + step);
+          withPcm(part, (p) => x.tinyasr_file_push(file, p, part.length));
+          drain();
+          postMessage({ type: 'progress', share: Math.min(1, (at + step) / pcm.length) });
+        }
+        x.tinyasr_file_finish(file);
+        drain();
+        x.tinyasr_file_free(file);
+        postMessage({ type: 'done' });
+      }
+
+      // The first 30 seconds of speech, read a minute at a time to get past a musical intro.
+      function openingSpeech(pcm) {
+        const parts = [];
+        let length = 0;
+        for (let at = 0; at < pcm.length && length < FILE_SPEECH * RATE; at += 60 * RATE) {
+          const speech = speechIn(pcm.subarray(at, at + 60 * RATE));
+          parts.push(speech);
+          length += speech.length;
+        }
+        return join(parts);
+      }
+
+      function join(parts) {
+        const all = new Float32Array(parts.reduce((n, part) => n + part.length, 0));
+        let at = 0;
+        for (const part of parts) {
+          all.set(part, at);
+          at += part.length;
+        }
+        return all;
+      }
+    </script>
+
+    <script>
+      // --- Constants & Config ---
+      const STORE_KEY = 'speech-to-text';
+      const MODEL_CACHE = 'speech-to-text-models'; // the worker's engine and models
+      const RATE = 16000; // samples per second the engine hears
+      const PAUSE_GAP = 1; // seconds of silence a pause leaves in the recording
+      // With timestamps, a line ends with the first sentence that ends this many seconds in, or
+      // that a pause this long follows.
+      const LINE_SECONDS = 8;
+      const LINE_PAUSE = 1.5;
+      const KEEP_SECONDS = 2; // a recording that failed before any text is kept from this length
+      const SENTENCE_END = /[.?!…。？！।؟۔።။។]["'”’»)\]]*$/;
+      // Every language, by name: [code, name, model file]. Codes are the engine's own. Where a
+      // language comes in several written forms, detection uses the first one listed.
+      const LANGUAGES = [
+        ['af', 'Afrikaans', 'nl-sv-no-da-is-af'],
+        ['sq', 'Albanian', 'ro-sq'],
+        ['am', 'Amharic', 'am'],
+        ['ar', 'Arabic', 'ar'],
+        ['ar-DZ', 'Arabic (Algeria)', 'ar'],
+        ['ar-EG', 'Arabic (Egypt)', 'ar'],
+        ['ar-Gulf', 'Arabic (Gulf)', 'ar'],
+        ['ar-IQ', 'Arabic (Iraq)', 'ar'],
+        ['ar-Levantine', 'Arabic (Levant)', 'ar'],
+        ['ar-LY', 'Arabic (Libya)', 'ar'],
+        ['ar-MR', 'Arabic (Mauritania)', 'ar'],
+        ['ar-MA', 'Arabic (Morocco)', 'ar'],
+        ['ar-SD', 'Arabic (Sudan)', 'ar'],
+        ['ar-TN', 'Arabic (Tunisia)', 'ar'],
+        ['ar-YE', 'Arabic (Yemen)', 'ar'],
+        ['hy', 'Armenian', 'ka-hy'],
+        ['as', 'Assamese', 'gu-bn-pa-si-or-as'],
+        ['az', 'Azerbaijani', 'tr-az'],
+        ['ba', 'Bashkir', 'tt-ba'],
+        ['be', 'Belarusian', 'be'],
+        ['bn', 'Bengali', 'bn'],
+        ['bs', 'Bosnian', 'bg-sr-hr-bs-sl-mk'],
+        ['bg', 'Bulgarian', 'bg-sr-hr-bs-sl-mk'],
+        ['my', 'Burmese', 'my'],
+        ['yue', 'Cantonese', 'yue'],
+        ['zh-Hans', 'Chinese (Simplified)', 'zh'],
+        ['zh-Hant', 'Chinese (Traditional)', 'zh'],
+        ['hr', 'Croatian', 'bg-sr-hr-bs-sl-mk'],
+        ['cs', 'Czech', 'pl-cs-sk'],
+        ['da', 'Danish', 'nl-sv-no-da-is-af'],
+        ['nl', 'Dutch', 'nl-sv-no-da-is-af'],
+        ['en', 'English', 'en-ru-uk'],
+        ['et', 'Estonian', 'hu-fi-et'],
+        ['fi', 'Finnish', 'hu-fi-et'],
+        ['fr', 'French', 'fr-de'],
+        ['ka', 'Georgian', 'ka-hy'],
+        ['de', 'German', 'fr-de'],
+        ['el', 'Greek', 'el'],
+        ['gu', 'Gujarati', 'gu-bn-pa-si-or-as'],
+        ['he', 'Hebrew', 'he'],
+        ['hi', 'Hindi', 'hi-mr-ur'],
+        ['hi-Deva', 'Hindi (Devanagari only)', 'hi-mr-ur'],
+        ['hu', 'Hungarian', 'hu-fi-et'],
+        ['is', 'Icelandic', 'nl-sv-no-da-is-af'],
+        ['id', 'Indonesian', 'id-ms'],
+        ['it', 'Italian', 'en-es-it-pt'],
+        ['ja', 'Japanese', 'ja'],
+        ['ja-Hira', 'Japanese (Hiragana)', 'ja'],
+        ['ja-Kana', 'Japanese (Katakana)', 'ja'],
+        ['kn', 'Kannada', 'ta-te-kn-ml'],
+        ['kk', 'Kazakh', 'kk-ky'],
+        ['km', 'Khmer', 'en-km'],
+        ['ko', 'Korean', 'ko'],
+        ['ku-Kurmanji', 'Kurdish (Kurmanji)', 'ku'],
+        ['ku-Sorani', 'Kurdish (Sorani)', 'ku'],
+        ['ky', 'Kyrgyz', 'kk-ky'],
+        ['lo', 'Lao', 'th-lo'],
+        ['lv', 'Latvian', 'lt-lv'],
+        ['lt', 'Lithuanian', 'lt-lv'],
+        ['mk', 'Macedonian', 'bg-sr-hr-bs-sl-mk'],
+        ['ms', 'Malay', 'id-ms'],
+        ['ml', 'Malayalam', 'ta-te-kn-ml'],
+        ['mr', 'Marathi', 'hi-mr-ur'],
+        ['mr-Deva', 'Marathi (Devanagari only)', 'hi-mr-ur'],
+        ['mn', 'Mongolian', 'mn'],
+        ['no-Bokmål', 'Norwegian (Bokmål)', 'nl-sv-no-da-is-af'],
+        ['no-Nynorsk', 'Norwegian (Nynorsk)', 'nl-sv-no-da-is-af'],
+        ['or', 'Odia', 'gu-bn-pa-si-or-as'],
+        ['fa', 'Persian', 'fa'],
+        ['pl', 'Polish', 'pl-cs-sk'],
+        ['pt', 'Portuguese', 'en-es-it-pt'],
+        ['pa', 'Punjabi', 'gu-bn-pa-si-or-as'],
+        ['ro', 'Romanian', 'ro-sq'],
+        ['ru', 'Russian', 'en-ru-uk'],
+        ['sr', 'Serbian (Cyrillic)', 'bg-sr-hr-bs-sl-mk'],
+        ['sr_latn', 'Serbian (Latin)', 'bg-sr-hr-bs-sl-mk'],
+        ['si', 'Sinhala', 'gu-bn-pa-si-or-as'],
+        ['sk', 'Slovak', 'pl-cs-sk'],
+        ['sl', 'Slovenian', 'bg-sr-hr-bs-sl-mk'],
+        ['es', 'Spanish', 'en-es-it-pt'],
+        ['sv', 'Swedish', 'nl-sv-no-da-is-af'],
+        ['tg', 'Tajik', 'tg'],
+        ['ta', 'Tamil', 'ta-te-kn-ml'],
+        ['tt', 'Tatar', 'tt-ba'],
+        ['te', 'Telugu', 'ta-te-kn-ml'],
+        ['th', 'Thai', 'th-lo'],
+        ['tr', 'Turkish', 'tr-az'],
+        ['tk', 'Turkmen', 'tk'],
+        ['uk', 'Ukrainian', 'en-ru-uk'],
+        ['ur', 'Urdu', 'hi-mr-ur'],
+        ['uz-Latn', 'Uzbek (Latin)', 'uz'],
+        ['uz-Cyrl', 'Uzbek (Cyrillic)', 'uz'],
+        ['uz-Latin-Russian', 'Uzbek (Latin, mixed with Russian)', 'uz'],
+        ['vi', 'Vietnamese', 'vi'],
+      ];
+      const LANGUAGE_NAMES = Object.fromEntries(LANGUAGES.map(([code, name]) => [code, name]));
+      const PACKS = Object.fromEntries(LANGUAGES.map(([code, , file]) => [code, `${file}.tzf`]));
+      const TITLE = document.title;
+      const MODES = ['live', 'file'];
+      const DEFAULT_PREFS = {
+        theme: 'auto',
+        mode: 'live', // 'live' | 'file'
+        language: 'auto', // or a code from LANGUAGES
+        timestamps: true,
+      };
+      const THEME_CYCLE = ['auto', 'light', 'dark'];
+      const THEME_ICONS = { auto: 'brightness_auto', light: 'light_mode', dark: 'dark_mode' };
+      const THEME_NAMES = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+      const DARK_QUERY = matchMedia('(prefers-color-scheme: dark)');
+      const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)');
+
+      // --- State Management ---
+      let prefs = loadPrefs();
+      let snackbarTimer = 0;
+      let snackbarFrame = 0;
+      let dragDepth = 0;
+      let ignorePopstate = 0;
+      const dialogStack = [];
+      let worker = null;
+      // What's going on: 'idle', 'opening' (the microphone), 'listening', 'paused', 'finishing'
+      // (stopped, last words on their way), 'reading' (a file), 'transcribing'.
+      let phase = 'idle';
+      let loading = null; // { lang, loaded, total } while the worker downloads or loads files
+      let progress = 0; // share of the file transcribed
+      let language = null; // what the current or last job is transcribed in, by mode below
+      let mic = null; // { stream, context, chunks (16-bit audio so far) } until stopped
+      let wakeLock = null; // keeps the screen on during a job
+      let level = 0; // how loud the microphone is, 0 to 1, for the wave
+      let waveFrame = 0;
+      let job = 0; // counts jobs, so a canceled one can tell it's over
+      // Each mode's transcript, or null: { words (final), open and tail (may still change), offset
+      // (where in the audio their times start), seconds (of audio so far), lang, el, file (in
+      // File mode), audio (the Blob to play, once there is one), at (the timeline's position),
+      // moved (played or moved, so a word is marked), stopped (where a canceled or failed job's
+      // text ends), textSaved, audioSaved }.
+      const transcripts = { live: null, file: null };
+      let replaced = null; // the one before the running job, back if the job comes to nothing
+      const player = new Audio();
+      let loaded = null; // the transcript whose audio is in the player
+      let playFrame = 0;
+      let clicked = false; // whether the pointer was used last, not the keyboard
+      let marks = null; // the words on the page in order, { start, end, el, line }, for the timeline
+      let marked = null; // the one at its position
+      let crcTable = null; // for ZIP checksums, built on the first download
+
+      // --- DOM Elements ---
+      const els = {
+        appbar: document.getElementById('appbar'),
+        modeInputs: document.querySelectorAll('input[name="mode"]'),
+        language: document.getElementById('language'),
+        texts: {
+          live: document.getElementById('live-text'),
+          file: document.getElementById('file-text'),
+        },
+        empty: document.getElementById('empty'),
+        emptyIcon: document.getElementById('empty-icon'),
+        emptyText: document.getElementById('empty-text'),
+        statusBox: document.getElementById('status-box'),
+        line: document.getElementById('line'),
+        lineTrack: document.getElementById('line-track'),
+        lineWave: document.getElementById('line-wave'),
+        timeline: document.getElementById('timeline'),
+        playBtn: document.getElementById('play-btn'),
+        playIcon: document.getElementById('play-icon'),
+        slider: document.getElementById('slider'),
+        statusJob: document.getElementById('status-job'),
+        statusAmount: document.getElementById('status-amount'),
+        statusLanguage: document.getElementById('status-language'),
+        mainBtn: document.getElementById('main-btn'),
+        mainIcon: document.getElementById('main-icon'),
+        mainLabel: document.getElementById('main-label'),
+        pauseBtn: document.getElementById('pause-btn'),
+        pauseIcon: document.getElementById('pause-icon'),
+        pauseLabel: document.getElementById('pause-label'),
+        copyBtn: document.getElementById('copy-btn'),
+        downloadBtn: document.getElementById('download-btn'),
+        fileInput: document.getElementById('file-input'),
+        moreBtn: document.getElementById('more-btn'),
+        moreMenu: document.getElementById('more-menu'),
+        downloadMenu: document.getElementById('download-menu'),
+        timestampsBtn: document.getElementById('timestamps-btn'),
+        clearBtn: document.getElementById('clear-btn'),
+        deleteModelsBtn: document.getElementById('delete-models-btn'),
+        modelsSize: document.getElementById('models-size'),
+        themeBtn: document.getElementById('theme-btn'),
+        themeIcon: document.getElementById('theme-icon'),
+        themeName: document.getElementById('theme-name'),
+        themeColorMetas: document.querySelectorAll('meta[name="theme-color"]'),
+        aboutBtn: document.getElementById('about-btn'),
+        about: document.getElementById('about'),
+        replace: document.getElementById('replace'),
+        replaceTitle: document.getElementById('replace-title'),
+        replaceText: document.getElementById('replace-text'),
+        replaceBtn: document.getElementById('replace-btn'),
+        workerSrc: document.getElementById('worker-src'),
+        workletSrc: document.getElementById('worklet-src'),
+        snackbar: document.getElementById('snackbar'),
+        snackbarText: document.getElementById('snackbar-text'),
+        snackbarAction: document.getElementById('snackbar-action'),
+        probe: document.getElementById('probe'),
+      };
+
+      // --- Initialization ---
+      function init() {
+        applyTheme();
+        els.language.append(new Option('Detect automatically', 'auto'));
+        for (const [code, name] of LANGUAGES) els.language.append(new Option(name, code));
+        renderAll();
+        bindEvents();
+      }
+
+      // --- Event Listeners ---
+      function bindEvents() {
+        bindSheet(els.moreMenu, () => els.moreMenu.hidePopover());
+        bindSheet(els.downloadMenu, () => els.downloadMenu.hidePopover());
+        bindSheet(els.about, () => closeDialog(els.about));
+        document.addEventListener('pointerdown', addRipple);
+        DARK_QUERY.addEventListener('change', applyTheme);
+        window.addEventListener(
+          'scroll',
+          () => els.appbar.classList.toggle('scrolled', window.scrollY > 0),
+          { passive: true },
+        );
+
+        els.modeInputs.forEach((input) =>
+          input.addEventListener('change', () => setPrefs({ mode: input.value })),
+        );
+        els.language.addEventListener('change', () => {
+          const language = els.language.value;
+          // A file's transcript follows the language. A recording's keeps the one it was made in.
+          if (prefs.mode === 'live' || !transcripts.file) return setPrefs({ language });
+          els.language.value = prefs.language; // until it's confirmed
+          const again = () => {
+            setPrefs({ language });
+            transcribeFile(transcripts.file.file);
+          };
+          confirmReplace('file', again, true);
+        });
+        els.mainBtn.addEventListener('click', handleMain);
+        els.empty.addEventListener('click', handleMain);
+        els.pauseBtn.addEventListener('click', togglePause);
+        els.playBtn.addEventListener('click', togglePlay);
+        els.slider.addEventListener('input', () => seek(Number(els.slider.value)));
+        els.slider.addEventListener('keydown', (e) => {
+          const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[e.key];
+          if (!step) return;
+          e.preventDefault();
+          seek(transcripts[prefs.mode].at + step);
+        });
+        document.addEventListener('keydown', playWithSpace);
+        document.addEventListener('pointerdown', () => (clicked = true));
+        for (const type of ['play', 'pause', 'seeked', 'ended']) {
+          player.addEventListener(type, followPlayer);
+        }
+        for (const mode of MODES) els.texts[mode].addEventListener('click', seekToText);
+        els.copyBtn.addEventListener('click', copyTranscript);
+        els.downloadBtn.addEventListener('click', () => {
+          // Only live recordings have audio to save; a file's is already on the device.
+          if (prefs.mode === 'live') toggleMenu(els.downloadMenu, els.downloadBtn);
+          else download('text');
+        });
+        els.downloadMenu.addEventListener('keydown', handleMenuKeydown);
+        els.downloadMenu.addEventListener('click', (e) => {
+          const item = e.target.closest('[data-download]');
+          if (!item) return;
+          els.downloadMenu.hidePopover();
+          download(item.dataset.download);
+        });
+
+        // A file: chosen, or dropped anywhere on the page.
+        els.fileInput.addEventListener('change', () => {
+          const [picked] = els.fileInput.files;
+          els.fileInput.value = '';
+          if (picked) transcribeFile(picked);
+        });
+        document.addEventListener('dragenter', (e) => {
+          if (!canDrop(e)) return;
+          dragDepth++;
+          document.body.classList.add('dragging');
+        });
+        document.addEventListener('dragleave', () => {
+          if (--dragDepth <= 0) stopDragging();
+        });
+        document.addEventListener('dragover', (e) => e.preventDefault());
+        document.addEventListener('drop', (e) => {
+          e.preventDefault();
+          stopDragging();
+          if (!canDrop(e) || !e.dataTransfer.files.length) return;
+          const [dropped] = e.dataTransfer.files;
+          confirmReplace('file', () => transcribeFile(dropped));
+        });
+
+        // Menu
+        els.moreBtn.addEventListener('click', () => {
+          renderModels();
+          toggleMenu(els.moreMenu, els.moreBtn);
+        });
+        els.moreMenu.addEventListener('keydown', handleMenuKeydown);
+        els.moreMenu.addEventListener('click', (e) => {
+          if (e.target.closest('.menu-item:not(#theme-btn)')) els.moreMenu.hidePopover();
+        });
+        els.timestampsBtn.addEventListener('click', () => {
+          setPrefs({ timestamps: !prefs.timestamps });
+          MODES.forEach((mode) => transcripts[mode] && renderTranscript(transcripts[mode]));
+          renderTimeline();
+        });
+        els.clearBtn.addEventListener('click', clearTranscript);
+        els.deleteModelsBtn.addEventListener('click', deleteModels);
+        els.themeBtn.addEventListener('click', cycleTheme);
+        els.aboutBtn.addEventListener('click', () => openDialog(els.about));
+
+        // Dialogs
+        for (const dialog of [els.about, els.replace]) {
+          bindBackdropClose(dialog);
+          dialog.addEventListener('close', () => onDialogClosed(dialog));
+          dialog.addEventListener('click', (e) => {
+            if (e.target.closest('[data-close]')) closeDialog(dialog);
+          });
+        }
+        els.replaceBtn.addEventListener('click', () => {
+          closeDialog(els.replace);
+          els.replaceBtn.onConfirm();
+        });
+        window.addEventListener('popstate', () => {
+          if (ignorePopstate) return ignorePopstate--;
+          const top = dialogStack.at(-1);
+          if (top) {
+            dialogStack.pop();
+            top.close();
+          }
+        });
+
+        document.addEventListener('visibilitychange', keepAwake);
+        window.addEventListener('beforeunload', (e) => {
+          if (hasUnsaved()) e.preventDefault(); // the browser asks, in its own words
+        });
+
+        els.snackbarAction.addEventListener('click', () => {
+          const action = els.snackbarAction.onAction;
+          hideSnackbar();
+          action?.();
+        });
+      }
+
+      // The main button starts what the mode does, and stops or cancels it while it runs.
+      function handleMain() {
+        if (isRecording()) stopListening();
+        else if (phase !== 'idle') cancelJob();
+        else if (prefs.mode === 'live') confirmReplace('live', startListening);
+        else confirmReplace('file', () => els.fileInput.click());
+      }
+
+      // Every job starts a new transcript in place of its mode's last one. Asks first when that
+      // one would be lost. `again` is for the same file in another language.
+      function confirmReplace(mode, go, again = false) {
+        const current = transcripts[mode];
+        if (!current || !isUnsaved(current)) return go();
+        const live = mode === 'live';
+        const parts = [];
+        if (!current.textSaved) parts.push('transcript');
+        if (!current.audioSaved) parts.push('audio');
+        const [title, action, button] = live
+          ? ['Start a new recording?', 'Starting a new recording', 'Start new']
+          : again
+            ? [
+                'Transcribe this file again?',
+                'Transcribing in another language',
+                'Transcribe again',
+              ]
+            : ['Replace this transcript?', 'Transcribing another file', 'Replace'];
+        els.replaceTitle.textContent = title;
+        els.replaceText.textContent =
+          `You haven’t saved the ${parts.join(' or ')} yet. ` +
+          `${action} deletes ${parts.length > 1 ? 'both' : 'it'}.`;
+        els.replaceBtn.textContent = button;
+        els.replaceBtn.onConfirm = go;
+        openDialog(els.replace);
+      }
+
+      function canDrop(e) {
+        return phase === 'idle' && !dialogStack.length && e.dataTransfer.types.includes('Files');
+      }
+
+      function stopDragging() {
+        dragDepth = 0;
+        document.body.classList.remove('dragging');
+      }
+
+      // --- Core Logic ---
+
+      function loadPrefs() {
+        return sanitizePrefs(readJson(STORE_KEY));
+      }
+
+      // Merges defaults and type-checks each field; unknown keys are dropped.
+      function sanitizePrefs(saved) {
+        const p = { ...DEFAULT_PREFS };
+        if (!saved || typeof saved !== 'object') return p;
+        if (THEME_CYCLE.includes(saved.theme)) p.theme = saved.theme;
+        if (MODES.includes(saved.mode)) p.mode = saved.mode;
+        if (Object.hasOwn(PACKS, saved.language)) p.language = saved.language;
+        if (typeof saved.timestamps === 'boolean') p.timestamps = saved.timestamps;
+        return p;
+      }
+
+      function setPrefs(changes) {
+        if (changes.mode && changes.mode !== prefs.mode) player.pause();
+        prefs = { ...prefs, ...changes };
+        if (changes.mode) marks = null; // they're the shown mode's
+        writeJson(STORE_KEY, prefs);
+        renderAll();
+      }
+
+      // Worker --------------------------------------------------------------------------
+
+      function getWorker() {
+        if (worker) return worker;
+        const url = blobUrl(els.workerSrc);
+        worker = new Worker(url);
+        URL.revokeObjectURL(url);
+        worker.addEventListener('message', onWorkerMessage);
+        worker.addEventListener('error', (e) => {
+          console.error(e);
+          failJob('Couldn’t start speech recognition in this browser');
+        });
+        return worker;
+      }
+
+      function onWorkerMessage({ data }) {
+        const transcript = transcripts[prefs.mode];
+        if (data.type === 'loading') {
+          loading = data;
+        } else if (data.type === 'language') {
+          loading = null;
+          language = data.lang;
+          transcript.lang = data.lang;
+          Object.assign(transcript, { words: [], open: [], tail: [], offset: data.offset });
+          renderTranscript(transcript);
+        } else if (data.type === 'events') {
+          data.events.forEach((event) => applyEvent(transcript, event));
+          renderTranscript(transcript);
+        } else if (data.type === 'progress') {
+          progress = data.share;
+        } else if (data.type === 'done') {
+          endJob();
+          if (transcript.words.length) replaced = null;
+          else {
+            setTranscript(prefs.mode, replaced);
+            showError('No speech heard');
+          }
+        } else if (data.type === 'error') {
+          console.error(data.message);
+          failJob(
+            data.stage === 'download'
+              ? 'Couldn’t download the model. Check your connection and try again.'
+              : 'Speech recognition stopped working. Try again.',
+          );
+        }
+        renderAll();
+      }
+
+      // The engine's events: 'commit' adds final words, 'replace' swaps all of them for a last,
+      // better pass with paragraphs, and 'partial' holds words that may still change.
+      function applyEvent(transcript, event) {
+        if (event.type === 'commit') transcript.words.push(...event.words);
+        else if (event.type === 'replace') transcript.words = event.words;
+        else if (event.type !== 'partial') return;
+        transcript.open = event.open || [];
+        transcript.tail = event.tail || [];
+      }
+
+      function endJob() {
+        phase = 'idle';
+        loading = null;
+        progress = 0;
+        closeMic();
+        keepAwake();
+      }
+
+      // Ends the job by ending the worker, which can't be interrupted otherwise. What was
+      // already transcribed stays, and so does a recording without text. With neither, the
+      // transcript before it comes back.
+      function cancelJob() {
+        job++;
+        worker?.terminate();
+        worker = null;
+        endJob();
+        const transcript = transcripts[prefs.mode];
+        transcript.words.push(...transcript.open, ...transcript.tail);
+        transcript.open = transcript.tail = [];
+        const last = transcript.words.at(-1);
+        transcript.stopped = last ? last.end + transcript.offset : 0;
+        if (!last) transcript.textSaved = true; // there's none
+        if (last || (!transcript.file && transcript.audio && transcript.seconds >= KEEP_SECONDS)) {
+          renderTranscript(transcript);
+          replaced = null;
+        } else setTranscript(prefs.mode, replaced);
+        renderAll();
+      }
+
+      function failJob(message) {
+        const transcript = transcripts[prefs.mode];
+        cancelJob();
+        const kept = transcripts[prefs.mode] === transcript && !transcript.words.length;
+        showError(kept ? `${message} Your recording is kept.` : message);
+      }
+
+      // Live ----------------------------------------------------------------------------
+
+      function isRecording() {
+        return phase === 'listening' || phase === 'paused';
+      }
+
+      async function startListening() {
+        const id = ++job;
+        phase = 'opening';
+        language = null;
+        startTranscript('live');
+        renderAll();
+        try {
+          const opened = await openMic((pcm) => {
+            if (phase !== 'listening') return;
+            level = Math.max(loudness(pcm), level * 0.85); // jumps up, falls back slowly
+            hear(pcm);
+          });
+          if (id !== job) return releaseMic(opened); // canceled at the permission prompt
+          mic = opened;
+        } catch (err) {
+          console.error(err);
+          if (id === job) failJob(micError(err));
+          return;
+        }
+        // Unplugged, or taken back in the browser's settings.
+        mic.stream.getAudioTracks()[0].addEventListener('ended', stopListening);
+        phase = 'listening';
+        const lang = prefs.language === 'auto' ? null : prefs.language;
+        getWorker().postMessage({ type: 'live', lang, packs: PACKS });
+        renderAll();
+        keepAwake();
+      }
+
+      // Keeps a piece of audio for playback and hands it to the recognizer.
+      function hear(pcm) {
+        mic.chunks.push(Int16Array.from(pcm, (v) => Math.max(-1, Math.min(1, v)) * 32767));
+        const transcript = transcripts.live;
+        transcript.seconds += pcm.length / RATE;
+        renderStatus(); // its timer
+        getWorker().postMessage({ type: 'audio', pcm }, [pcm.buffer]);
+      }
+
+      // A phone that locks itself stops the microphone and the recognizer, so the screen stays on
+      // while there's work. The browser lets go of it whenever the page is hidden.
+      async function keepAwake() {
+        const busy = () => phase !== 'idle' && phase !== 'paused';
+        if (busy() && !document.hidden && (!wakeLock || wakeLock.released)) {
+          const lock = await navigator.wakeLock?.request('screen').catch(() => null);
+          if (wakeLock && !wakeLock.released)
+            lock?.release(); // another call was faster
+          else wakeLock = lock;
+        }
+        if (busy()) return;
+        wakeLock?.release();
+        wakeLock = null;
+      }
+
+      // Pausing keeps the microphone open but takes nothing from it, so resuming is instant and
+      // asks no permission. The short silence it leaves lets the engine finish the words before
+      // it, instead of running them into the next ones.
+      function togglePause() {
+        if (!isRecording()) return;
+        const pausing = phase === 'listening';
+        mic.stream.getAudioTracks().forEach((track) => (track.enabled = !pausing));
+        if (pausing) {
+          phase = 'paused';
+          level = 0;
+          mic.context.suspend();
+          hear(new Float32Array(PAUSE_GAP * RATE));
+        } else {
+          phase = 'listening';
+          mic.context.resume();
+        }
+        keepAwake();
+        renderAll();
+      }
+
+      function stopListening() {
+        if (!isRecording()) return;
+        phase = 'finishing';
+        closeMic();
+        worker.postMessage({ type: 'stop' });
+        renderAll();
+      }
+
+      // The microphone without the browser's call processing: the models learned from plain
+      // recordings, and noise suppression cuts into quiet speech.
+      async function openMic(onAudio) {
+        const context = new AudioContext(); // here, while the click still counts for Safari
+        let stream = null;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+          });
+          const url = blobUrl(els.workletSrc);
+          await context.audioWorklet.addModule(url);
+          URL.revokeObjectURL(url);
+          const node = new AudioWorkletNode(context, 'to-16k', { numberOfOutputs: 0 });
+          node.port.onmessage = ({ data }) => onAudio(data);
+          context.createMediaStreamSource(stream).connect(node);
+          await context.resume();
+          return { stream, context, chunks: [] };
+        } catch (err) {
+          releaseMic({ stream, context });
+          throw err;
+        }
+      }
+
+      function releaseMic({ stream, context }) {
+        stream?.getTracks().forEach((track) => track.stop());
+        context.close();
+      }
+
+      function closeMic() {
+        if (mic) {
+          releaseMic(mic);
+          if (mic.chunks.length) {
+            const samples = mic.chunks.reduce((n, chunk) => n + chunk.length, 0);
+            transcripts.live.audio = makeWav(mic.chunks, samples);
+            transcripts.live.seconds = samples / RATE;
+          }
+        }
+        mic = null;
+        level = 0;
+      }
+
+      function micError(err) {
+        if (err.name === 'NotAllowedError') {
+          return 'Allow the microphone in your browser’s settings to transcribe live';
+        }
+        if (err.name === 'NotFoundError') return 'No microphone found';
+        return 'Couldn’t open the microphone';
+      }
+
+      // 0 to 1 for a 40 ms piece, from about −60 dB (a quiet room) to −15 dB (speaking up).
+      function loudness(pcm) {
+        const power = pcm.reduce((sum, v) => sum + v * v, 0) / pcm.length;
+        return Math.min(1, Math.max(0, (10 * Math.log10(power + 1e-12) + 60) / 45));
+      }
+
+      // Files ---------------------------------------------------------------------------
+
+      async function transcribeFile(picked) {
+        const id = ++job;
+        setPrefs({ mode: 'file' }); // a file can be dropped in Live too
+        phase = 'reading';
+        language = null;
+        startTranscript('file', picked);
+        renderAll();
+        keepAwake();
+        let pcm;
+        try {
+          pcm = await decodeAudio(picked);
+        } catch (err) {
+          console.error(err);
+          if (id === job) failJob('This browser can’t read audio from that file');
+          return;
+        }
+        if (id !== job) return;
+        phase = 'transcribing';
+        Object.assign(transcripts.file, { audio: picked, seconds: pcm.length / RATE });
+        const lang = prefs.language === 'auto' ? null : prefs.language;
+        getWorker().postMessage({ type: 'file', pcm, lang, packs: PACKS }, [pcm.buffer]);
+        renderAll();
+      }
+
+      // Any audio or video the browser can play, as 16 kHz mono. The context's rate makes the
+      // browser resample while it decodes, so long files never sit in memory at full rate.
+      async function decodeAudio(blob) {
+        const context = new OfflineAudioContext(1, 1, RATE);
+        const audio = await context.decodeAudioData(await blob.arrayBuffer());
+        const pcm = audio.getChannelData(0).slice();
+        for (let c = 1; c < audio.numberOfChannels; c++) {
+          const channel = audio.getChannelData(c);
+          for (let i = 0; i < pcm.length; i++) pcm[i] += channel[i];
+        }
+        if (audio.numberOfChannels > 1) {
+          for (let i = 0; i < pcm.length; i++) pcm[i] /= audio.numberOfChannels;
+        }
+        return pcm;
+      }
+
+      // Transcript ----------------------------------------------------------------------
+
+      function startTranscript(mode, file = null) {
+        const el = document.createElement('div');
+        replaced = transcripts[mode];
+        hideSnackbar(); // its Undo would bring back an older transcript
+        setTranscript(mode, {
+          words: [],
+          open: [],
+          tail: [],
+          offset: 0,
+          seconds: 0,
+          lang: null,
+          el,
+          file,
+          audio: null,
+          at: 0,
+          moved: false,
+          stopped: null,
+          textSaved: false,
+          audioSaved: Boolean(file), // it's already on the device
+        });
+      }
+
+      function setTranscript(mode, transcript) {
+        player.pause();
+        marks = null;
+        transcripts[mode]?.el.remove();
+        transcripts[mode] = transcript;
+        if (!transcript) return;
+        els.texts[mode].append(transcript.el);
+        renderTranscript(transcript); // one coming back may miss a change to timestamps
+      }
+
+      // Playback ------------------------------------------------------------------------
+
+      function canPlay() {
+        return phase === 'idle' && Boolean(transcripts[prefs.mode]?.audio);
+      }
+
+      async function togglePlay() {
+        if (!player.paused) return player.pause();
+        const track = transcripts[prefs.mode];
+        if (track.at > track.seconds - 0.1) seek(0); // at the end: again from the start
+        track.moved = true;
+        if (loaded !== track) {
+          URL.revokeObjectURL(player.src);
+          player.src = URL.createObjectURL(track.audio);
+          loaded = track;
+        }
+        player.currentTime = track.at;
+        try {
+          await player.play();
+        } catch (err) {
+          // Pausing before it starts isn't a failure.
+          if (err.name !== 'AbortError') showError('This browser can’t play the audio');
+        }
+      }
+
+      // Space plays and pauses from anywhere, except on a control reached by keyboard, which it
+      // presses. A button that was only clicked keeps the focus too, hence `clicked`.
+      function playWithSpace(e) {
+        if (e.key !== ' ') clicked = false;
+        if (e.key !== ' ' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (!canPlay() || dialogStack.length || document.querySelector(':popover-open')) return;
+        const control = e.target.closest('button, select, a, input[type="radio"]');
+        if (control && (!clicked || control.matches('select'))) return;
+        e.preventDefault();
+        control?.blur(); // or releasing the key would press it in some browsers
+        togglePlay();
+      }
+
+      function seek(seconds) {
+        const track = transcripts[prefs.mode];
+        track.at = Math.max(0, Math.min(track.seconds, seconds));
+        track.moved = true;
+        if (loaded === track) player.currentTime = track.at;
+        renderTimeline(true);
+      }
+
+      // A click on a word or a line's time moves the timeline there. Selecting text doesn't.
+      function seekToText(e) {
+        if (!canPlay() || !getSelection().isCollapsed) return;
+        const word = e.target.closest('.word');
+        const line = e.target.closest('time')?.parentElement;
+        const mark = getMarks().find((m) => (word ? m.el === word : m.line === line));
+        if (mark) seek(mark.start);
+      }
+
+      // Keeps the timeline with the audio, on every frame so each word is marked in time.
+      function followPlayer() {
+        cancelAnimationFrame(playFrame);
+        if (!loaded || loaded !== transcripts[prefs.mode]) return;
+        loaded.at = player.ended ? loaded.seconds : Math.min(player.currentTime, loaded.seconds);
+        renderTimeline();
+        if (!player.paused) playFrame = requestAnimationFrame(followPlayer);
+      }
+
+      // 16-bit mono WAV, which every browser plays.
+      function makeWav(parts, samples) {
+        const header = new DataView(new ArrayBuffer(44));
+        const text = (at, value) =>
+          [...value].forEach((c, i) => header.setUint8(at + i, c.charCodeAt(0)));
+        text(0, 'RIFF');
+        header.setUint32(4, 36 + samples * 2, true);
+        text(8, 'WAVEfmt ');
+        header.setUint32(16, 16, true); // size of this part
+        header.setUint16(20, 1, true); // PCM
+        header.setUint16(22, 1, true); // channels
+        header.setUint32(24, RATE, true);
+        header.setUint32(28, RATE * 2, true); // bytes per second
+        header.setUint16(32, 2, true); // bytes per sample
+        header.setUint16(34, 16, true); // bits per sample
+        text(36, 'data');
+        header.setUint32(40, samples * 2, true);
+        return new Blob([header, ...parts], { type: 'audio/wav' });
+      }
+
+      // Words and text ------------------------------------------------------------------
+
+      // A transcript's words as lines: { start (seconds into the audio), words }, each word
+      // { before (the space or line breaks in front), text, start, end, tail (may still change) }.
+      // Without timestamps it's all one line. The engine's words carry no spaces of their own;
+      // `join` marks one that attaches to the word before (Chinese characters, paragraph breaks).
+      function linesOf(transcript) {
+        const { words, open, tail, offset } = transcript;
+        const lines = [];
+        let line = null;
+        let last = null;
+        [...words, ...open, ...tail].forEach((word, i) => {
+          const text = word.text.trim();
+          let before = word.text.slice(0, word.text.length - word.text.trimStart().length);
+          if (!line || (prefs.timestamps && startsLine(word, last, line.start - offset))) {
+            line = { start: word.start + offset, words: [] };
+            lines.push(line);
+            before = '';
+          } else {
+            const trailing = last.text.trim() ? last.text.slice(last.text.trimEnd().length) : '';
+            const space = word.join || last.text.endsWith('\n') ? '' : ' ';
+            before = trailing + space + before;
+          }
+          const [start, end] = [word.start + offset, word.end + offset];
+          line.words.push({ before, text, start, end, tail: i >= words.length });
+          last = word;
+        });
+        for (const { words } of lines) while (words.length && !words.at(-1).text) words.pop();
+        return lines.filter(({ words }) => words.length);
+      }
+
+      // Whether a word opens a new line: at the engine's paragraphs, and between sentences once
+      // the line is long enough or the speaker paused.
+      function startsLine(word, last, lineStart) {
+        if (word.text.startsWith('\n') || last.text.endsWith('\n')) return true;
+        if (!SENTENCE_END.test(last.text)) return false;
+        return word.start - lineStart >= LINE_SECONDS || word.start - last.end >= LINE_PAUSE;
+      }
+
+      // Copied and downloaded text has the timestamps shown on the page.
+      function transcriptText() {
+        const transcript = transcripts[prefs.mode];
+        if (!transcript) return '';
+        return linesOf(transcript)
+          .map(({ start, words }) => {
+            const text = words.map((word) => word.before + word.text).join('');
+            return prefs.timestamps ? `[${formatTime(start)}] ${text}` : text;
+          })
+          .join('\n');
+      }
+
+      // Text that was neither copied nor downloaded, or a recording that wasn't downloaded.
+      function isUnsaved({ textSaved, audioSaved }) {
+        return !textSaved || !audioSaved;
+      }
+
+      // Whether closing the page would lose something, a job under way included.
+      function hasUnsaved() {
+        return (
+          phase !== 'idle' ||
+          MODES.some((mode) => transcripts[mode] && isUnsaved(transcripts[mode]))
+        );
+      }
+
+      async function copyTranscript() {
+        // While a job runs its text can still change, so that one doesn't count as saved yet.
+        const done = phase === 'idle' ? transcripts[prefs.mode] : null;
+        try {
+          await navigator.clipboard.writeText(transcriptText());
+          if (done) done.textSaved = true;
+          showSnackbar('Copied');
+        } catch (err) {
+          showError('Couldn’t copy the transcript');
+        }
+      }
+
+      // Saves the 'text', the 'audio' or 'both', which come as a ZIP, because browsers ask before
+      // letting a page download more than one file.
+      async function download(what) {
+        const transcript = transcripts[prefs.mode];
+        const now = new Date();
+        const local = new Date(now - now.getTimezoneOffset() * 60000).toISOString();
+        const stamp = local.slice(0, 16).replace(/[T:]/g, '-');
+        const base = transcript.file?.name.replace(/\.[^.]+$/, '') || `transcript-${stamp}`;
+        const files = [];
+        if (what !== 'audio') {
+          const blob = new Blob([`${transcriptText()}\n`], { type: 'text/plain' });
+          files.push({ name: `${base}.txt`, blob });
+        }
+        if (what !== 'text') files.push({ name: `recording-${stamp}.wav`, blob: transcript.audio });
+        let [{ name, blob }] = files;
+        try {
+          if (files.length > 1) {
+            name = `transcript-${stamp}.zip`;
+            blob = await makeZip(files);
+          }
+        } catch (err) {
+          console.error(err);
+          return showError('Couldn’t save the recording');
+        }
+        downloadBlob(blob, name);
+        if (what !== 'audio') transcript.textSaved = true;
+        if (what !== 'text') transcript.audioSaved = true;
+        showSnackbar(`Saved ${name}`);
+      }
+
+      function clearTranscript() {
+        const { mode } = prefs;
+        const before = transcripts[mode];
+        setTranscript(mode, null);
+        renderAll();
+        showSnackbar('Cleared the transcript', 'Undo', () => {
+          setTranscript(mode, before);
+          renderAll();
+        });
+      }
+
+      // Models --------------------------------------------------------------------------
+
+      // Bytes of the engine and models saved on this device, or 0 when none are (or storage is
+      // blocked).
+      async function modelsSize() {
+        try {
+          if (!(await caches.has(MODEL_CACHE))) return 0; // opening would create it
+          const cache = await caches.open(MODEL_CACHE);
+          const responses = await cache.matchAll();
+          const blobs = await Promise.all(responses.map((r) => r.blob()));
+          return blobs.reduce((total, blob) => total + blob.size, 0);
+        } catch (err) {
+          return 0;
+        }
+      }
+
+      // The worker holds a model in memory too, so it stops with them. There's no Undo: the
+      // next transcription downloads what it needs again.
+      async function deleteModels() {
+        const size = await modelsSize();
+        if (phase !== 'idle') return showError('Wait for the transcription to finish');
+        try {
+          await caches.delete(MODEL_CACHE);
+        } catch (err) {
+          return showError('Couldn’t delete the models');
+        }
+        worker?.terminate();
+        worker = null;
+        showSnackbar(`Deleted the models (${formatSize(size)}). They download again when needed.`);
+      }
+
+      // Theme ---------------------------------------------------------------------------
+
+      function applyTheme() {
+        const root = document.documentElement;
+        if (prefs.theme === 'auto') delete root.dataset.theme;
+        else root.dataset.theme = prefs.theme;
+        els.themeIcon.textContent = THEME_ICONS[prefs.theme];
+        els.themeName.textContent = THEME_NAMES[prefs.theme];
+        updateThemeColor();
+      }
+
+      function cycleTheme() {
+        const next = THEME_CYCLE[(THEME_CYCLE.indexOf(prefs.theme) + 1) % THEME_CYCLE.length];
+        const r = els.themeBtn.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        const root = document.documentElement.style;
+        root.setProperty('--reveal-x', `${x}px`);
+        root.setProperty('--reveal-y', `${y}px`);
+        root.setProperty(
+          '--reveal-r',
+          `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`,
+        );
+        const willChange =
+          isDark() !== (next === 'dark' || (next === 'auto' && DARK_QUERY.matches));
+        prefs.theme = next;
+        writeJson(STORE_KEY, prefs);
+        withViewTransition(applyTheme, willChange, 'reveal');
+        els.themeIcon.animate(
+          [
+            { transform: 'rotate(-90deg) scale(0.5)', opacity: 0 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration: REDUCED_MOTION.matches ? 0 : 400, easing: cssVar('--spring-fast') },
+        );
+      }
+
+      function isDark() {
+        return prefs.theme === 'dark' || (prefs.theme === 'auto' && DARK_QUERY.matches);
+      }
+
+      // Browser chrome follows the page surface in both color schemes.
+      function updateThemeColor() {
+        const light = resolveColor('--surface', 'light');
+        const dark = resolveColor('--surface', 'dark');
+        const [lightMeta, darkMeta] = els.themeColorMetas;
+        lightMeta.content = prefs.theme === 'dark' ? dark : light;
+        darkMeta.content = prefs.theme === 'light' ? light : dark;
+      }
+
+      // Menus & dialogs ----------------------------------------------------------------
+
+      // Up/Down move through menu items, wrapping around.
+      function handleMenuKeydown(e) {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        const items = [...e.currentTarget.querySelectorAll('.menu-item:not(:disabled)')];
+        const i = items.indexOf(document.activeElement);
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        items.at(i < 0 && step < 0 ? -1 : (i + step) % items.length)?.focus();
+      }
+
+      // Opens under the button, right-aligned, or above it when there is no room below.
+      // The source link keeps a click on the open menu's button from light-dismissing and
+      // reopening it, and returns focus there on close.
+      function toggleMenu(menu, anchor) {
+        if (menu.matches(':popover-open')) return menu.hidePopover();
+        menu.showPopover({ source: anchor });
+        const r = anchor.getBoundingClientRect();
+        const up = r.bottom + 4 + menu.offsetHeight > innerHeight - 8;
+        menu.classList.toggle('up', up);
+        menu.style.top = up ? `${r.top - 4 - menu.offsetHeight}px` : `${r.bottom + 4}px`;
+        menu.style.right = `${Math.max(8, innerWidth - r.right)}px`;
+        menu.querySelector('.menu-item:not(:disabled)')?.focus({ focusVisible: false });
+      }
+
+      // Each open dialog owns a history entry so the back button/gesture closes it.
+      function openDialog(dialog) {
+        if (dialog.open) return;
+        dialog.showModal();
+        dialogStack.push(dialog);
+        history.pushState({ dialog: dialog.id }, '');
+      }
+
+      function closeDialog(dialog) {
+        if (!dialog.open) return;
+        dialog.close();
+        onDialogClosed(dialog);
+      }
+
+      // Runs for every close path: buttons, Esc, backdrop, Android back (close watchers).
+      function onDialogClosed(dialog) {
+        const i = dialogStack.indexOf(dialog);
+        if (i === -1) return;
+        dialogStack.splice(i, 1);
+        if (history.state?.dialog === dialog.id) {
+          ignorePopstate++;
+          history.back();
+        }
+      }
+
+      function bindBackdropClose(dialog) {
+        let downOutside = false;
+        const outside = (e) => {
+          const r = dialog.getBoundingClientRect();
+          return (
+            e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
+          );
+        };
+        dialog.addEventListener(
+          'pointerdown',
+          (e) => (downOutside = e.target === dialog && outside(e)),
+        );
+        dialog.addEventListener('click', (e) => {
+          if (downOutside && e.target === dialog && outside(e)) closeDialog(dialog);
+          downOutside = false;
+        });
+      }
+
+      // --- UI Updates ---
+
+      function renderAll() {
+        renderControls();
+        renderStage();
+        renderStatus();
+        renderLine();
+        renderTimeline();
+      }
+
+      function renderControls() {
+        const idle = phase === 'idle';
+        const live = prefs.mode === 'live';
+        els.modeInputs.forEach((input) => {
+          input.checked = input.value === prefs.mode;
+          input.disabled = !idle && !input.checked;
+        });
+        els.language.value = prefs.language;
+        els.language.disabled = !idle;
+        const [icon, label] = idle
+          ? live
+            ? ['mic', transcripts.live ? 'Start new' : 'Start']
+            : ['upload_file', 'Choose a file']
+          : isRecording()
+            ? ['stop', 'Stop']
+            : ['close', 'Cancel'];
+        els.mainIcon.textContent = icon;
+        els.mainLabel.textContent = label;
+        const paused = phase === 'paused';
+        els.pauseBtn.hidden = !isRecording();
+        els.pauseIcon.textContent = paused ? 'mic' : 'pause';
+        els.pauseLabel.textContent = paused ? 'Resume' : 'Pause';
+        els.timestampsBtn.setAttribute('aria-checked', prefs.timestamps);
+        const hasText = Boolean(transcriptText());
+        els.copyBtn.disabled = !hasText;
+        els.downloadBtn.disabled = !transcripts[prefs.mode] || !idle;
+        els.clearBtn.disabled = els.downloadBtn.disabled;
+        // A recording can be there without text, when transcribing it failed.
+        els.downloadMenu.querySelectorAll('[data-download]').forEach((item) => {
+          item.disabled = !hasText && item.dataset.download !== 'audio';
+        });
+      }
+
+      // Empty, the card is a button that starts the mode's action.
+      function renderStage() {
+        const live = prefs.mode === 'live';
+        for (const mode of MODES) {
+          els.texts[mode].hidden = mode !== prefs.mode;
+          els.texts[mode].classList.toggle('seekable', canPlay());
+        }
+        els.empty.hidden = Boolean(transcripts[prefs.mode]);
+        els.emptyIcon.textContent = live ? 'mic' : 'audio_file';
+        els.emptyText.textContent = live
+          ? 'Start, then speak. The words appear here.'
+          : 'Drop an audio or video file, or choose one';
+      }
+
+      function renderTranscript(transcript) {
+        const box = transcript.el.parentElement;
+        // Follows the newest words unless you've scrolled up to read.
+        const follow = box.scrollTop + box.clientHeight > box.scrollHeight - 48;
+        marks = null;
+        const list = transcript.el;
+        const lines = linesOf(transcript);
+        lines.forEach(({ start, words }, i) => {
+          const el = list.children[i] || list.appendChild(makeLine());
+          const [time, text] = el.children;
+          el.classList.toggle('stamped', prefs.timestamps);
+          time.hidden = !prefs.timestamps;
+          time.textContent = formatTime(start);
+          // Long transcripts have many words, and only the last ones change. Each has two nodes:
+          // the space before it, and itself.
+          const shown = el.words || [];
+          const same = (word, n) =>
+            word.text === words[n]?.text &&
+            word.before === words[n].before &&
+            word.tail === words[n].tail;
+          const changed = shown.findIndex((word, n) => !same(word, n));
+          const from = changed < 0 ? shown.length : changed;
+          while (text.childNodes.length > from * 2) text.lastChild.remove();
+          const nodes = words.slice(from).flatMap((word) => {
+            const span = document.createElement('span');
+            span.className = word.tail ? 'word tail' : 'word';
+            span.textContent = word.text;
+            return [document.createTextNode(word.before), span];
+          });
+          text.append(...nodes);
+          el.words = words;
+        });
+        while (list.children.length > lines.length) list.lastChild.remove();
+        list.style.setProperty('--time', formatTime(lines.at(-1)?.start || 0).length);
+        if (follow) box.scrollTop = box.scrollHeight;
+      }
+
+      function makeLine() {
+        const el = document.createElement('p');
+        el.className = 'line';
+        el.dir = 'auto';
+        el.append(document.createElement('time'), document.createElement('span'));
+        return el;
+      }
+
+      // The play button, the bar and the marked word. `reveal` scrolls to that word wherever you
+      // are; while playing, it's followed only as long as you haven't scrolled away from it.
+      function renderTimeline(reveal = false) {
+        const track = canPlay() ? transcripts[prefs.mode] : null;
+        els.timeline.hidden = !track;
+        if (track) {
+          const on = loaded === track && !player.paused;
+          els.playIcon.textContent = on ? 'pause' : 'play_arrow';
+          els.playBtn.title = on ? 'Pause' : 'Play';
+          els.playBtn.setAttribute('aria-label', els.playBtn.title);
+          els.slider.max = track.seconds;
+          els.slider.value = track.at;
+          const share = (seconds) => `${(seconds / track.seconds) * 100}%`;
+          els.slider.style.setProperty('--p', share(track.at));
+          els.slider.style.setProperty('--end', share(track.stopped ?? track.seconds));
+          els.slider.setAttribute('aria-valuetext', formatTime(track.at));
+          renderStatus();
+        }
+        const mark = track?.moved ? markAt(track.at) : null;
+        if (mark?.el === marked?.el && !reveal) return;
+        const following = reveal || (marked && isInView(marked.el));
+        for (const el of [marked?.el, marked?.line]) el?.classList.remove('now');
+        for (const el of [mark?.el, mark?.line]) el?.classList.add('now');
+        marked = mark;
+        if (!mark || !following || isInView(mark.el)) return;
+        const box = els.texts[prefs.mode];
+        const top = mark.el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+        box.scrollTop += top - box.clientHeight / 3;
+      }
+
+      // Above the fade at the bottom.
+      function isInView(el) {
+        const box = els.texts[prefs.mode].getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        return r.top >= box.top && r.bottom <= box.bottom - 24;
+      }
+
+      function getMarks() {
+        marks ??= [...transcripts[prefs.mode].el.children].flatMap((line) =>
+          line.words
+            .map(({ start, end }, i) => ({ start, end, el: line.children[1].children[i], line }))
+            .filter((mark) => mark.el.textContent),
+        );
+        return marks;
+      }
+
+      // The last word that has started; none once the text is over, as after a canceled job,
+      // whose audio goes on. The player rounds its position, hence the 20 ms.
+      function markAt(seconds) {
+        const all = getMarks();
+        let from = 0;
+        let to = all.length;
+        while (from < to) {
+          const middle = (from + to) >> 1;
+          if (all[middle].start <= seconds + 0.02) from = middle + 1;
+          else to = middle;
+        }
+        const over = from === all.length && seconds > all.at(-1)?.end + LINE_PAUSE;
+        return over ? null : all[from - 1] || null;
+      }
+
+      function renderStatus() {
+        const { job, amount, lang } = statusParts();
+        const texts = [job, amount && `· ${amount}`, lang];
+        [els.statusJob, els.statusAmount, els.statusLanguage].forEach((el, i) => {
+          if (el.textContent !== texts[i]) el.textContent = texts[i];
+        });
+        els.statusBox.hidden = !job;
+        // For following a long file from another tab.
+        const title = phase === 'transcribing' ? `${amount} · ${TITLE}` : TITLE;
+        if (document.title !== title) document.title = title;
+      }
+
+      // The status line: what's going on (or the file), how long or how far, and the language.
+      function statusParts() {
+        const transcript = transcripts[prefs.mode];
+        const length = formatTime(transcript?.seconds || 0);
+        if (phase === 'idle') {
+          if (!transcript) return { job: '', amount: '', lang: '' };
+          const lang = LANGUAGE_NAMES[transcript.lang] || '';
+          const job = transcript.file?.name || 'Recorded';
+          const amount = transcript.audio ? `${formatTime(transcript.at)} / ${length}` : length;
+          return { job, amount, lang };
+        }
+        if (phase === 'opening') {
+          return { job: 'Waiting for the microphone…', amount: '', lang: '' };
+        }
+        if (phase === 'reading')
+          return { job: `Reading ${transcript.file.name}`, amount: '', lang: '' };
+        const lang = languageText();
+        if (phase === 'transcribing') {
+          return { job: 'Transcribing', amount: `${Math.round(progress * 100)}%`, lang };
+        }
+        const jobs = { listening: 'Listening', paused: 'Paused', finishing: 'Finishing' };
+        return { job: jobs[phase], amount: length, lang };
+      }
+
+      // The language, or what's still needed to get to it.
+      function languageText() {
+        if (loading) {
+          const { lang, loaded, total } = loading;
+          if (!loaded) return 'Getting ready…';
+          const share = total ? `${Math.round((loaded / total) * 100)}%` : `${formatMb(loaded)} MB`;
+          return `Downloading ${LANGUAGE_NAMES[lang]} · ${share}`;
+        }
+        return LANGUAGE_NAMES[language] || 'Detecting the language…';
+      }
+
+      // One wavy line for everything: while listening it swells with your voice; downloads and
+      // files fill it up.
+      function renderLine() {
+        cancelAnimationFrame(waveFrame);
+        els.line.toggleAttribute('hidden', phase === 'idle');
+        if (phase === 'idle') return;
+        const frame = (now) => {
+          const shift = REDUCED_MOTION.matches ? 0 : now / 300;
+          if (loading?.total) drawLine(loading.loaded / loading.total, 3, shift);
+          else if (isRecording()) drawLine(1, level * 10, shift);
+          else drawLine(progress, 3, shift);
+          waveFrame = requestAnimationFrame(frame);
+        };
+        frame(performance.now());
+      }
+
+      // M3 wavy linear indicator: a wave up to `p`, then a gap and a flat track.
+      function drawLine(p, amp, shift) {
+        const w = els.line.clientWidth;
+        const h = els.line.clientHeight;
+        if (!w) return;
+        const mid = h / 2;
+        const inset = 4;
+        const end = inset + (w - inset * 2) * p;
+        els.line.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        let d = '';
+        if (p > 0) {
+          for (let x = inset; x <= end; x += 1.5) {
+            const y = mid + amp * Math.sin((x / 24) * Math.PI * 2 - shift);
+            d += `${d ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(2)}`;
+          }
+        }
+        els.lineWave.setAttribute('d', d);
+        const start = p > 0 ? end + 10 : inset;
+        els.lineTrack.setAttribute('d', start < w - inset ? `M${start} ${mid}H${w - inset}` : '');
+      }
+
+      // The menu item shows the space the models take, and turns off when there are none.
+      async function renderModels() {
+        const size = await modelsSize();
+        els.modelsSize.textContent = size ? formatSize(size) : '';
+        els.deleteModelsBtn.disabled = !size || phase !== 'idle';
+      }
+
+      // Messages with an action stay 5s so there's time to react; plain ones 3s.
+      // It goes in the top open dialog, since a modal dialog makes the rest of the page inert.
+      function showSnackbar(message, actionLabel, onAction, long = !!actionLabel) {
+        const host = dialogStack.at(-1) || document.body;
+        if (els.snackbar.parentElement !== host) host.append(els.snackbar);
+        els.snackbarText.textContent = message;
+        els.snackbarAction.hidden = !actionLabel;
+        els.snackbarAction.textContent = actionLabel || '';
+        els.snackbarAction.onAction = onAction;
+        // A background tab runs this frame only when shown again, so hiding cancels it.
+        cancelAnimationFrame(snackbarFrame);
+        snackbarFrame = requestAnimationFrame(() => els.snackbar.classList.add('show'));
+        clearTimeout(snackbarTimer);
+        snackbarTimer = setTimeout(hideSnackbar, long ? 5000 : 3000);
+      }
+
+      // Errors stay as long as an action would, so there's time to read them.
+      function showError(message) {
+        showSnackbar(message, '', null, true);
+      }
+
+      function hideSnackbar() {
+        cancelAnimationFrame(snackbarFrame);
+        clearTimeout(snackbarTimer);
+        els.snackbar.classList.remove('show');
+      }
+
+      function addRipple(e) {
+        const host = e.target.closest('.state');
+        if (!host || host.disabled || REDUCED_MOTION.matches || e.button !== 0) return;
+        const r = host.getBoundingClientRect();
+        const size = Math.hypot(r.width, r.height) * 2;
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+        host.append(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove());
+      }
+
+      // Bottom sheets (phones): a drag handle at the top. Dragging it down past a third of the
+      // sheet, or flicking it, closes the sheet; a shorter drag springs back.
+      function bindSheet(sheet, close) {
+        const handle = document.createElement('span');
+        handle.className = 'sheet-handle';
+        handle.setAttribute('aria-hidden', 'true');
+        sheet.prepend(handle);
+        let drag = null;
+        handle.addEventListener('pointerdown', (e) => {
+          drag = { y: e.clientY, t: e.timeStamp };
+          handle.setPointerCapture(e.pointerId);
+          sheet.style.transition = 'none';
+        });
+        handle.addEventListener('pointermove', (e) => {
+          if (drag) sheet.style.transform = `translateY(${Math.max(0, e.clientY - drag.y)}px)`;
+        });
+        const end = (e) => {
+          if (!drag) return;
+          const dy = e.clientY - drag.y;
+          const flick = dy > 24 && dy / (e.timeStamp - drag.t) > 0.5;
+          drag = null;
+          sheet.style.transition = '';
+          sheet.style.transform = '';
+          if (dy > sheet.offsetHeight / 3 || flick) close();
+        };
+        handle.addEventListener('pointerup', end);
+        handle.addEventListener('pointercancel', end);
+      }
+
+      function withViewTransition(update, animate = true, className = '') {
+        if (
+          !animate ||
+          !document.startViewTransition ||
+          REDUCED_MOTION.matches ||
+          document.hidden
+        ) {
+          return update();
+        }
+        const root = document.documentElement;
+        if (className) root.classList.add(className);
+        const transition = document.startViewTransition(update);
+        // A newer transition (or a hidden tab) skips this one; the update still runs.
+        transition.ready.catch(() => {});
+        transition.finished.finally(() => className && root.classList.remove(className));
+      }
+
+      // --- Utilities ---
+
+      // The app's worker and worklet live in inline scripts, so they load from a Blob URL.
+      function blobUrl(script) {
+        return URL.createObjectURL(new Blob([script.textContent], { type: 'text/javascript' }));
+      }
+
+      function formatTime(seconds) {
+        const whole = Math.floor(seconds);
+        const hours = Math.floor(whole / 3600);
+        const minutes = Math.floor(whole / 60) % 60;
+        const rest = String(whole % 60).padStart(2, '0');
+        return hours
+          ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}`
+          : `${minutes}:${rest}`;
+      }
+
+      function formatMb(bytes) {
+        return Math.round(bytes / 1e6);
+      }
+
+      // Decimal units, as file managers on macOS and phones show them.
+      function formatSize(bytes) {
+        if (bytes < 1000) return `${bytes} B`;
+        if (bytes < 1e6) return `${(bytes / 1e3).toFixed(bytes < 1e4 ? 1 : 0)} KB`;
+        return `${(bytes / 1e6).toFixed(1)} MB`;
+      }
+
+      // A ZIP that stores files as they are: quick, and the audio opens straight
+      // from it. Names are UTF-8 (flag bit 11).
+      async function makeZip(files) {
+        const encoder = new TextEncoder();
+        const { time, date } = dosDateTime(new Date());
+        const parts = [];
+        const directory = [];
+        let offset = 0;
+        for (const { name, blob } of files) {
+          const data = new Uint8Array(await blob.arrayBuffer());
+          const nameBytes = encoder.encode(name);
+          const crc = crc32(data);
+          const local = new DataView(new ArrayBuffer(30));
+          local.setUint32(0, 0x04034b50, true); // local file header
+          local.setUint16(4, 20, true); // version needed: 2.0
+          local.setUint16(6, 0x0800, true);
+          local.setUint16(10, time, true);
+          local.setUint16(12, date, true);
+          local.setUint32(14, crc, true);
+          local.setUint32(18, data.length, true);
+          local.setUint32(22, data.length, true);
+          local.setUint16(26, nameBytes.length, true);
+          const entry = new DataView(new ArrayBuffer(46));
+          entry.setUint32(0, 0x02014b50, true); // central directory header
+          entry.setUint16(4, 20, true); // made by: 2.0
+          entry.setUint16(6, 20, true);
+          entry.setUint16(8, 0x0800, true);
+          entry.setUint16(12, time, true);
+          entry.setUint16(14, date, true);
+          entry.setUint32(16, crc, true);
+          entry.setUint32(20, data.length, true);
+          entry.setUint32(24, data.length, true);
+          entry.setUint16(28, nameBytes.length, true);
+          entry.setUint32(42, offset, true);
+          parts.push(local, nameBytes, data);
+          directory.push(entry, nameBytes);
+          offset += 30 + nameBytes.length + data.length;
+        }
+        const size = directory.reduce((n, part) => n + part.byteLength, 0);
+        const end = new DataView(new ArrayBuffer(22));
+        end.setUint32(0, 0x06054b50, true); // end of central directory
+        end.setUint16(8, files.length, true);
+        end.setUint16(10, files.length, true);
+        end.setUint32(12, size, true);
+        end.setUint32(16, offset, true);
+        return new Blob([...parts, ...directory, end], { type: 'application/zip' });
+      }
+
+      function crc32(bytes) {
+        crcTable ??= Uint32Array.from({ length: 256 }, (_, n) => {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+          return c;
+        });
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++)
+          crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      // ZIP entries carry a local MS-DOS timestamp, in 2-second steps.
+      function dosDateTime(d) {
+        return {
+          time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+          date: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(),
+        };
+      }
+
+      function downloadBlob(blob, filename) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      // Resolves a light-dark() token to a concrete color for one scheme.
+      function resolveColor(token, scheme) {
+        els.probe.style.colorScheme = scheme;
+        els.probe.style.color = `var(${token})`;
+        return getComputedStyle(els.probe).color;
+      }
+
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function readJson(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw === null ? null : JSON.parse(raw);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function writeJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // Storage full or blocked: settings still apply for this visit.
+        }
+      }
+
+      init();
+    </script>
+  </body>
+</html>
