@@ -1727,6 +1727,7 @@
       </button>
       <button class="menu-item state" type="button" role="menuitem" data-action="export">
         <span class="icon" aria-hidden="true">download</span>Export
+        <span class="menu-trail" id="backup-state"></span>
       </button>
       <div class="menu-divider" role="separator"></div>
       <button class="menu-item state" id="theme-btn" type="button" role="menuitem">
@@ -1865,6 +1866,8 @@
         <p class="dialog-text">This deletes all your accounts and settings. You can’t undo it. Export your accounts first if you still need them.</p>
       </div>
       <div class="dialog-actions">
+        <button class="btn btn-text state" id="reset-export" type="button" data-action="export">Export</button>
+        <span class="spacer"></span>
         <button class="btn btn-text state" type="button" data-close>Cancel</button>
         <button class="btn btn-text btn-danger state" id="reset-confirm" type="button">Reset</button>
       </div>
@@ -1927,6 +1930,8 @@
 
       // --- State Management ---
       let prefs = loadPrefs();
+      let lastStored = storedText(); // what this tab last read or saved, to notice other tabs
+      let askedToKeep = false;
       const codes = new Map(); // accountKey → { now, next, counter }
       let refreshToken = 0;
       let editingIndex = -1;
@@ -1939,6 +1944,7 @@
       let headerCounter = null;
       let tickTimer = 0;
       let snackbarTimer = 0;
+      let snackbarFrame = 0;
       let lastScrollY = 0;
       let ignorePopstate = 0;
       const dialogStack = [];
@@ -1950,6 +1956,8 @@
         resetBtn: document.getElementById('reset-btn'),
         reset: document.getElementById('reset'),
         resetConfirm: document.getElementById('reset-confirm'),
+        resetExport: document.getElementById('reset-export'),
+        backupState: document.getElementById('backup-state'),
         themeBtn: document.getElementById('theme-btn'),
         themeIcon: document.getElementById('theme-icon'),
         themeName: document.getElementById('theme-name'),
@@ -2030,11 +2038,17 @@
         bindSheet(els.moreMenu, () => els.moreMenu.hidePopover());
         bindSheet(els.acctMenu, () => els.acctMenu.hidePopover());
         bindSheet(els.about, () => closeDialog(els.about));
+        // Another tab saved: take its version over before this one saves again. A sleeping tab
+        // can miss the event, so coming back checks too.
+        window.addEventListener('storage', syncPrefs);
+        window.addEventListener('pageshow', syncPrefs);
+        document.addEventListener('pointerdown', keepStorage, { once: true });
         document.addEventListener('pointerdown', addRipple);
         document.addEventListener('keydown', handleGlobalKeydown);
         document.addEventListener('click', handleActionClick);
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) return cancelAnimationFrame(ringFrame);
+          syncPrefs();
           refreshCodes();
           tick();
           startRing();
@@ -2046,6 +2060,7 @@
         els.themeBtn.addEventListener('click', cycleTheme);
         els.resetBtn.addEventListener('click', () => {
           els.moreMenu.hidePopover();
+          els.resetExport.disabled = !prefs.accounts.length;
           openDialog(els.reset);
         });
         els.resetConfirm.addEventListener('click', resetApp);
@@ -2246,7 +2261,7 @@
         const accounts = Array.isArray(src.accounts)
           ? src.accounts.map(sanitizeAccount).filter(Boolean)
           : [];
-        return { theme, accounts };
+        return { theme, accounts, backedUp: src.backedUp === true };
       }
 
       function sanitizeAccount(acc) {
@@ -2275,13 +2290,52 @@
       // Returns whether the list was written, so callers don't claim success over an error.
       function savePrefs() {
         const saved = writeJson(STORE_KEY, prefs);
+        lastStored = storedText();
         if (!saved) showError('Couldn’t save. Storage is full or blocked.');
+        keepStorage();
         return saved;
+      }
+
+      function storedText() {
+        try {
+          return localStorage.getItem(STORE_KEY);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      // Takes over what another tab saved. An open editor stays on its account, and an Undo from
+      // before is withdrawn: it would put back a list without the other tab's change.
+      function syncPrefs() {
+        const text = storedText();
+        if (text === lastStored) return;
+        lastStored = text;
+        const editing = prefs.accounts[editingIndex];
+        prefs = loadPrefs();
+        if (editing) editingIndex = prefs.accounts.findIndex((a) => a.secret === editing.secret);
+        if (els.acctMenu.matches(':popover-open')) els.acctMenu.hidePopover();
+        if (els.exporter.open) els.exportText.value = exportText();
+        if (els.snackbarAction.onAction) hideSnackbar();
+        applyTheme();
+        renderList();
+        refreshCodes();
+      }
+
+      // Browsers may delete a site's data when space runs low. This asks them to keep it, once there
+      // is something to lose; some ask the user.
+      function keepStorage() {
+        if (askedToKeep || !prefs.accounts.length) return;
+        askedToKeep = true;
+        navigator.storage?.persist?.().catch(() => {});
       }
 
       // Replaces the account list and offers to put the old one back.
       function commitAccounts(next, message) {
         const snapshot = structuredClone(prefs.accounts);
+        const { backedUp } = prefs;
+        // Deleting leaves a backup complete; anything new or edited isn't in it yet.
+        const known = new Set(snapshot.map((acc) => JSON.stringify(acc)));
+        prefs.backedUp = backedUp && next.every((acc) => known.has(JSON.stringify(acc)));
         prefs.accounts = next;
         const saved = savePrefs();
         renderList();
@@ -2289,6 +2343,7 @@
         const text = saved ? message : 'Couldn’t save this change. Storage is full or blocked.';
         showSnackbar(text, 'Undo', () => {
           prefs.accounts = snapshot;
+          prefs.backedUp = backedUp;
           savePrefs();
           renderList();
           refreshCodes();
@@ -2633,6 +2688,7 @@
       async function copyExport() {
         try {
           await navigator.clipboard.writeText(els.exportText.value);
+          markBackedUp();
           showSnackbar(`${plural(prefs.accounts.length, 'account')} copied.`);
         } catch (err) {
           els.exportText.select();
@@ -2647,6 +2703,13 @@
         a.download = `2fa-accounts-${new Date().toISOString().slice(0, 10)}.txt`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        markBackedUp();
+      }
+
+      // The ⋮ menu says "Not backed up" next to Export until every account has been exported.
+      function markBackedUp() {
+        prefs.backedUp = true;
+        savePrefs();
       }
 
       // Reset ---------------------------------------------------------------------------
@@ -2724,6 +2787,8 @@
         menu
           .querySelectorAll('[data-action="export"]')
           .forEach((item) => (item.disabled = !prefs.accounts.length));
+        els.backupState.textContent =
+          prefs.accounts.length && !prefs.backedUp ? 'Not backed up' : '';
         menu.showPopover({ source: anchor });
         const r = anchor.getBoundingClientRect();
         const up = r.bottom + 4 + menu.offsetHeight > innerHeight - 8;
@@ -2982,7 +3047,9 @@
         els.snackbarAction.hidden = !actionLabel;
         els.snackbarAction.textContent = actionLabel || '';
         els.snackbarAction.onAction = onAction;
-        requestAnimationFrame(() => els.snackbar.classList.add('show'));
+        // A background tab runs this frame only when shown again, so hiding cancels it.
+        cancelAnimationFrame(snackbarFrame);
+        snackbarFrame = requestAnimationFrame(() => els.snackbar.classList.add('show'));
         clearTimeout(snackbarTimer);
         snackbarTimer = setTimeout(hideSnackbar, long ? 5000 : 3000);
       }
@@ -2993,6 +3060,7 @@
       }
 
       function hideSnackbar() {
+        cancelAnimationFrame(snackbarFrame);
         clearTimeout(snackbarTimer);
         els.snackbar.classList.remove('show');
       }
