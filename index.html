@@ -775,6 +775,12 @@
         font-size: 20px;
       }
 
+      .menu-divider {
+        height: 1px;
+        margin: 8px 0;
+        background: var(--outline-variant);
+      }
+
       /* Trailing supporting text, such as the current value of a setting. */
       .menu-trail {
         margin-left: auto;
@@ -1352,6 +1358,7 @@
         <span class="icon" id="theme-icon" aria-hidden="true">brightness_auto</span>Theme
         <span class="menu-trail" id="theme-name">Auto</span>
       </button>
+      <div class="menu-divider" role="separator"></div>
       <button class="menu-item state" type="button" role="menuitem" data-action="about">
         <span class="icon" aria-hidden="true">info</span>About
       </button>
