@@ -197,6 +197,19 @@
         letter-spacing: 0.5px;
         -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      /* Make UI text unselectable like a normal app, but keep inputs and copyable text selectable. */
+      input,
+      textarea,
+      .meta-title,
+      .meta-author,
+      .audio-title,
+      .audio-author {
+        -webkit-user-select: text;
+        user-select: text;
       }
 
       button,
@@ -2042,7 +2055,7 @@
         prefs.recent = [];
         savePrefs();
         renderRecent();
-        showSnackbar('History cleared', 'Undo', () => {
+        showSnackbar('History cleared.', 'Undo', () => {
           // Keep anything played since, then put the cleared items back behind it.
           const ids = new Set(prefs.recent.map((r) => r.id));
           prefs.recent = [...prefs.recent, ...snapshot.filter((r) => !ids.has(r.id))].slice(
@@ -2072,15 +2085,15 @@
       function play({ toggle = false, fromHistory = false } = {}) {
         const input = els.url.value.trim();
         if (!input) {
-          showError('Paste a YouTube link or video ID');
+          showError('Paste a YouTube link or video ID.');
           return els.url.focus();
         }
         const id = extractVideoID(input);
         if (!id) {
           return showError(
             /[?&]list=/.test(input)
-              ? 'Playlist links aren’t supported. Paste a link to one video'
-              : 'That isn’t a YouTube link or video ID',
+              ? 'Playlist links aren’t supported. Paste a link to one video.'
+              : 'That isn’t a YouTube link or video ID.',
           );
         }
         const start = startTime(input);
@@ -2197,7 +2210,7 @@
           script.onerror = () => {
             ytApiState = 'idle';
             script.remove();
-            showError('Couldn’t load the YouTube player');
+            showError('Couldn’t load the YouTube player.');
           };
           document.head.append(script);
         }
@@ -2217,9 +2230,9 @@
         if ([100, 101, 150].includes(e.data)) {
           failedId = currentId;
           forget(currentId);
-          showError('This video is private, removed or can’t be embedded');
+          showError('This video is private, removed or can’t be embedded.');
         } else {
-          showError('The player hit an error. Try again in a moment');
+          showError('The player hit an error. Try again in a moment.');
         }
       }
 
