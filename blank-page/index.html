@@ -197,6 +197,15 @@
         letter-spacing: 0.5px;
         -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      /* Make UI text unselectable like a normal app, but keep inputs selectable. */
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
       }
 
       button,
@@ -1366,7 +1375,7 @@
       async function copyAll() {
         try {
           await navigator.clipboard.writeText(els.editor.value);
-          showSnackbar('Copied to the clipboard');
+          showSnackbar('Text copied.');
         } catch (err) {
           showError('Couldn’t copy. Select the text and copy it yourself.');
         }
@@ -1395,7 +1404,7 @@
           saveContent();
           renderStatus();
         };
-        showSnackbar('Page cleared', 'Undo', undo);
+        showSnackbar('Page cleared.', 'Undo', undo);
         // Typing on the cleared page withdraws the Undo, so it can't wipe the new text.
         els.editor.addEventListener(
           'input',
