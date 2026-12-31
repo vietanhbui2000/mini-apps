@@ -204,6 +204,12 @@
         user-select: none;
       }
 
+      /* Browsers turn selection back on inside dialogs. */
+      dialog {
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
       /* Make UI text unselectable like a normal app, but keep inputs selectable. */
       input,
       textarea {
@@ -2419,7 +2425,10 @@
         </p>
       </div>
       <div class="group" id="encoder-list"></div>
-      <p class="dialog-note">Deleted components download again when needed.</p>
+      <p class="dialog-note">
+        Components download automatically when you first use the app. Deleted ones download again
+        when needed.
+      </p>
       <div class="dialog-actions">
         <button class="btn btn-text btn-danger state" id="delete-encoders-btn" type="button">Delete all</button>
         <button class="btn btn-text state" type="button" data-close autofocus>Close</button>
@@ -2636,10 +2645,15 @@
       }
 
       // `stage` tells the page what failed: a library download, reading the file, or encoding.
+      // A job with `preload` only downloads that encoder, or the resizer.
       self.onmessage = async ({ data: job }) => {
         const { id, key } = job;
         let stage = 'load';
         try {
+          if (job.preload) {
+            await (job.preload === 'resize' ? loadResizer() : encoder(job.preload));
+            return postMessage({ type: 'preloaded' });
+          }
           const plain = job.format === 'png' && job.mode === 'off';
           const encode = plain ? encodePlainPng : await encoder(job.format);
           const resize = job.box && (await loadResizer());
@@ -2672,13 +2686,14 @@
       // --- Constants & Config ---
       const STORE_KEY = 'image-converter';
       const CODEC_CACHE = 'image-converter-codecs'; // the worker's .wasm files
-      // How the pop-up names each download, by the jSquash package in its address.
+      // What the app can download: its name in the worker, the jSquash package in its address, what
+      // the pop-up says about it, and its size in bytes.
       const CODECS = [
-        { pkg: 'jpeg', name: 'JPEG', by: 'MozJPEG' },
-        { pkg: 'oxipng', name: 'PNG', by: 'OxiPNG' },
-        { pkg: 'webp', name: 'WebP', by: 'libwebp' },
-        { pkg: 'avif', name: 'AVIF', by: 'libaom' },
-        { pkg: 'resize', name: 'Resizer', by: 'Changes the size' },
+        { key: 'jpeg', pkg: 'jpeg', name: 'JPEG', by: 'MozJPEG', bytes: 252e3 },
+        { key: 'png', pkg: 'oxipng', name: 'PNG', by: 'OxiPNG', bytes: 164e3 },
+        { key: 'webp', pkg: 'webp', name: 'WebP', by: 'libwebp', bytes: 346e3 },
+        { key: 'avif', pkg: 'avif', name: 'AVIF', by: 'libaom', bytes: 3.5e6 },
+        { key: 'resize', pkg: 'resize', name: 'Resizer', by: 'Changes the size', bytes: 35e3 },
       ];
       // `lossy` formats have a quality setting; `lossless` ones can keep every pixel. PNG is
       // always lossless: its Lossless mode only makes the file smaller, with OxiPNG.
@@ -2756,6 +2771,8 @@
       let ignorePopstate = 0;
       const dialogStack = [];
       let worker = null;
+      let fetching = null; // the pop-up's download: { key, worker }
+      let componentsToken = 0; // the newest look at what's downloaded
       let wakeLock = null; // keeps the screen on while images are processing
       let resetting = false; // while the app's data is being deleted
       let comparing = false;
@@ -2862,6 +2879,10 @@
         bindSheet(els.about, () => closeDialog(els.about));
         bindSheet(els.encoders, () => closeDialog(els.encoders));
         document.addEventListener('pointerdown', addRipple);
+        // Icons and links stay put when dragged, like a normal app's. Selected text still drags.
+        document.addEventListener('dragstart', (e) => {
+          if (e.target.matches?.('img, a')) e.preventDefault();
+        });
         document.addEventListener('visibilitychange', keepAwake);
         window.addEventListener('beforeunload', (e) => {
           if (!resetting && hasUnsaved()) e.preventDefault(); // the browser asks, in its own words
@@ -2883,13 +2904,15 @@
         });
         els.resetConfirm.addEventListener('click', resetApp);
         els.moreBtn.addEventListener('click', () => {
-          renderEncodersItem();
+          renderEncoders();
           toggleMenu(els.moreMenu, els.moreBtn);
         });
         els.clearBtn.addEventListener('click', clearImages);
-        els.encodersBtn.addEventListener('click', openEncoders);
+        els.encodersBtn.addEventListener('click', () => openDialog(els.encoders));
         els.encoderList.addEventListener('click', (e) => {
-          if (e.target.closest('button')) deleteEncoder(e.target.closest('.row'));
+          const action = e.target.closest('button')?.dataset.component;
+          if (action === 'delete') deleteEncoder(e.target.closest('.row'));
+          else if (action === 'download') downloadEncoder(e.target.closest('.row').dataset.key);
         });
         els.deleteEncodersBtn.addEventListener('click', deleteEncoders);
         els.addThumb.addEventListener('click', () => els.fileInput.click());
@@ -3134,13 +3157,18 @@
 
       // Conversion ----------------------------------------------------------------------
 
-      function getWorker() {
-        if (worker) return worker;
+      function newWorker() {
         const url = URL.createObjectURL(
           new Blob([els.workerSrc.textContent], { type: 'text/javascript' }),
         );
-        worker = new Worker(url, { type: 'module' });
+        const made = new Worker(url, { type: 'module' });
         URL.revokeObjectURL(url);
+        return made;
+      }
+
+      function getWorker() {
+        if (worker) return worker;
+        worker = newWorker();
         worker.addEventListener('message', onWorkerMessage);
         // The worker itself failed to start. Retry starts a new one.
         worker.addEventListener('error', (e) => {
@@ -3639,14 +3667,34 @@
         return CODECS.filter((codec) => found.has(codec)).map((codec) => found.get(codec));
       }
 
-      async function openEncoders() {
-        await renderEncoderList();
-        if (!working && els.encoderList.children.length) openDialog(els.encoders);
+      // Downloads one ahead of time, in a worker of its own so conversions aren't held up.
+      function downloadEncoder(key) {
+        if (fetching || working) return;
+        fetching = { key, worker: newWorker() };
+        fetching.worker.addEventListener('message', ({ data }) => {
+          if (data.type === 'error') console.error(data.message);
+          endDownload(data.type === 'preloaded');
+        });
+        fetching.worker.addEventListener('error', () => endDownload(false));
+        fetching.worker.postMessage({ preload: key });
+        renderEncoders();
+        keepAwake();
+      }
+
+      function endDownload(done) {
+        fetching.worker.terminate();
+        fetching = null;
+        renderEncoders();
+        keepAwake();
+        if (!done) {
+          showError('Couldn’t download the component. Check your connection and try again.');
+        } else if (!els.encoders.open) {
+          showSnackbar('Component downloaded.'); // the open pop-up says so itself
+        }
       }
 
       // Deleting has no Undo: the next image downloads what it needs again.
       async function deleteEncoder(row) {
-        const next = row.nextElementSibling || row.previousElementSibling;
         try {
           const cache = await caches.open(CODEC_CACHE);
           await Promise.all(row.urls.map((url) => cache.delete(url)));
@@ -3654,9 +3702,7 @@
           return showError('Couldn’t delete the component.');
         }
         stopWorker(); // it holds the encoders in memory too
-        row.remove();
-        if (!next) return closeDialog(els.encoders);
-        next.querySelector('button').focus();
+        renderEncoders();
       }
 
       async function deleteEncoders() {
@@ -3666,8 +3712,7 @@
           return showError('Couldn’t delete the components.');
         }
         stopWorker();
-        closeDialog(els.encoders);
-        showSnackbar('Components deleted.');
+        renderEncoders();
       }
 
       // Whether closing the page would lose work: an image still in the encoder, or a file that was
@@ -3679,7 +3724,7 @@
       // A long batch stops when a phone locks itself, so the screen stays on while there's work.
       // The browser lets go of it whenever the page is hidden.
       async function keepAwake() {
-        const busy = () => Boolean(working);
+        const busy = () => Boolean(working) || Boolean(fetching);
         if (busy() && !document.hidden && (!wakeLock || wakeLock.released)) {
           const lock = await navigator.wakeLock?.request('screen').catch(() => null);
           if (wakeLock && !wakeLock.released)
@@ -3698,6 +3743,7 @@
       async function resetApp() {
         resetting = true; // no question about unsaved images
         stopWorker();
+        fetching?.worker.terminate();
         try {
           await self.caches?.delete(CODEC_CACHE);
           localStorage.removeItem(STORE_KEY);
@@ -3835,33 +3881,71 @@
         renderStage(); // and the status under the strip
         renderStrip();
         renderActions();
+        if (els.encoders.open) renderEncoders();
         keepAwake();
       }
 
-      // The menu item shows the space the encoders take. It turns off when there are none, and
-      // while images are converting.
-      async function renderEncodersItem() {
-        const size = (await downloadedEncoders()).reduce((sum, entry) => sum + entry.size, 0);
-        els.encodersSize.textContent = size ? formatSize(size) : '';
-        els.encodersBtn.disabled = !size || Boolean(working);
+      // Downloaded components: the menu item shows the space they take, and the pop-up every
+      // encoder, downloaded or not. Nothing can be deleted or downloaded while images convert.
+      async function renderEncoders() {
+        const token = ++componentsToken;
+        const saved = await downloadedEncoders();
+        if (token !== componentsToken) return;
+        const total = saved.reduce((sum, entry) => sum + entry.size, 0);
+        els.encodersSize.textContent = total ? formatSize(total) : '';
+        const rows = CODECS.map(({ key, name, by, bytes }) => {
+          const { size, urls } = saved.find((entry) => entry.key === key) || {};
+          if (size) {
+            const sub = `${by} · ${formatSize(size)}`;
+            return componentRow({ key, name, sub, action: 'delete', urls });
+          }
+          const sub =
+            fetching?.key === key ? 'Downloading…' : `Not downloaded · ${formatSize(bytes)}`;
+          return componentRow({ key, name, sub, action: 'download' });
+        });
+        replaceRows(els.encoderList, rows);
+        const idle = !total || Boolean(fetching) || Boolean(working);
+        if (idle && document.activeElement === els.deleteEncodersBtn) {
+          els.encoders.querySelector('[data-close]').focus();
+        }
+        els.deleteEncodersBtn.disabled = idle;
       }
 
-      async function renderEncoderList() {
-        const rows = (await downloadedEncoders()).map(({ name, by, size, urls }) => {
-          const row = document.createElement('div');
-          row.className = 'row';
-          row.urls = urls;
-          row.innerHTML = `
-            <span class="row-text">
-              <span>${name}</span>
-              <span class="row-sub">${by} · ${formatSize(size)}</span>
-            </span>
-            <button class="icon-btn state" type="button" aria-label="Delete ${name}" title="Delete ${name}">
-              <span class="icon" aria-hidden="true">delete</span>
-            </button>`;
-          return row;
-        });
-        els.encoderList.replaceChildren(...rows);
+      // Draws the rows again, keeping the focus on the row it was on. A disabled button can't hold
+      // it, so Close takes it.
+      function replaceRows(list, rows) {
+        const key = list.contains(document.activeElement)
+          ? document.activeElement.closest('.row').dataset.key
+          : null;
+        list.replaceChildren(...rows);
+        if (!key) return;
+        const button = rows.find((row) => row.dataset.key === key)?.querySelector('button');
+        if (button && !button.disabled) button.focus();
+        else list.closest('dialog').querySelector('[data-close]').focus();
+      }
+
+      // One component: its name, a line about it, and a button to delete it, or to download it
+      // ahead of time. `action` is 'delete', 'download' or nothing.
+      function componentRow({ key, name, sub, action, urls = [] }) {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.dataset.key = key;
+        row.urls = urls;
+        row.innerHTML = '<span class="row-text"><span></span><span class="row-sub"></span></span>';
+        const [title, line] = row.firstChild.children;
+        title.textContent = name;
+        line.textContent = sub;
+        if (!action) return row;
+        const button = document.createElement('button');
+        button.className = 'icon-btn state';
+        button.type = 'button';
+        button.dataset.component = action;
+        button.disabled = Boolean(fetching) || Boolean(working);
+        button.title = `${action === 'delete' ? 'Delete' : 'Download'} ${name}`;
+        button.setAttribute('aria-label', button.title);
+        button.innerHTML = `<span class="icon" aria-hidden="true">${action}</span>`;
+        row.append(button);
+        return row;
       }
 
       // Pushes prefs into every settings control. Format sits below Compress, so a format
