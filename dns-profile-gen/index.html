@@ -904,6 +904,29 @@
         padding: 24px;
       }
 
+      .dialog.confirm {
+        max-width: 400px;
+      }
+
+      .dialog-text {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 24px 24px 0;
+        color: var(--on-surface-variant);
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0.25px;
+      }
+
+      .dialog-text .dialog-title {
+        color: var(--on-surface);
+      }
+
+      .btn-danger {
+        color: var(--error);
+      }
+
       /* Help */
       .dialog-head {
         padding: 24px 24px 16px;
@@ -1207,6 +1230,11 @@
       .menu-item .icon {
         color: var(--on-surface-variant);
         font-size: 20px;
+      }
+
+      .menu-item.danger,
+      .menu-item.danger .icon {
+        color: var(--error);
       }
 
       /* Trailing supporting text, such as the current value of a setting. */
@@ -1956,6 +1984,10 @@
         <span class="icon" id="theme-icon" aria-hidden="true">brightness_auto</span>Theme
         <span class="menu-trail" id="theme-name">Auto</span>
       </button>
+      <button class="menu-item state danger" id="reset-btn" type="button" role="menuitem">
+        <span class="icon" aria-hidden="true">restart_alt</span>Reset app data
+      </button>
+      <div class="menu-divider" role="separator"></div>
       <button class="menu-item state" type="button" role="menuitem" data-action="about">
         <span class="icon" aria-hidden="true">info</span>About
       </button>
@@ -2015,6 +2047,17 @@
       </div>
       <div class="dialog-actions">
         <button class="btn btn-text state" type="button" data-close>Got it</button>
+      </div>
+    </dialog>
+
+    <dialog class="dialog confirm" id="reset" aria-labelledby="reset-title">
+      <div class="dialog-text">
+        <h2 class="dialog-title" id="reset-title">Reset app data?</h2>
+        <p>This deletes the form and your settings. You can’t undo it.</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-text state" type="button" data-close>Cancel</button>
+        <button class="btn btn-text btn-danger state" id="reset-confirm" type="button">Reset</button>
       </div>
     </dialog>
 
@@ -2152,6 +2195,9 @@
         previewDialog: document.getElementById('preview-dialog'),
         about: document.getElementById('about'),
         help: document.getElementById('help'),
+        resetBtn: document.getElementById('reset-btn'),
+        reset: document.getElementById('reset'),
+        resetConfirm: document.getElementById('reset-confirm'),
         themeBtn: document.getElementById('theme-btn'),
         themeIcon: document.getElementById('theme-icon'),
         themeName: document.getElementById('theme-name'),
@@ -2229,6 +2275,11 @@
         });
 
         els.themeBtn.addEventListener('click', cycleTheme);
+        els.resetBtn.addEventListener('click', () => {
+          els.moreMenu.hidePopover();
+          openDialog(els.reset);
+        });
+        els.resetConfirm.addEventListener('click', resetApp);
         els.moreBtn.addEventListener('click', () => toggleMenu(els.moreMenu, els.moreBtn));
         els.moreMenu.addEventListener('keydown', handleMenuKeydown);
         els.moreMenu.addEventListener('click', (e) => {
@@ -2236,7 +2287,7 @@
         });
 
         // Dialogs
-        for (const dialog of [els.previewDialog, els.help, els.about]) {
+        for (const dialog of [els.previewDialog, els.help, els.reset, els.about]) {
           dialog.addEventListener('close', () => onDialogClosed(dialog));
           bindBackdropClose(dialog);
           dialog.addEventListener('click', (e) => {
@@ -2545,6 +2596,21 @@
         } catch (err) {
           showError('Couldn’t copy the profile.');
         }
+      }
+
+      // Reset ---------------------------------------------------------------------------
+
+      // Deletes everything the app keeps on this device, and starts it again. Closing the dialog
+      // goes back in history, so the page loads again only once that's done.
+      function resetApp() {
+        try {
+          localStorage.removeItem(STORE_KEY);
+        } catch (err) {
+          return showError('Couldn’t reset the app.');
+        }
+        const restart = () => location.replace(location.pathname);
+        window.addEventListener('popstate', restart, { once: true });
+        closeDialog(els.reset);
       }
 
       // Theme -------------------------------------------------------------------------------
