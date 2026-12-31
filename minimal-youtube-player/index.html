@@ -1853,6 +1853,7 @@
 
       // --- State Management ---
       let prefs = loadPrefs();
+      let lastStored = storedText(); // what this tab last read or saved, to notice other tabs
       let currentId = null;
       let currentUrl = '';
       let isPlaying = false;
@@ -1935,6 +1936,11 @@
       function bindEvents() {
         bindSheet(els.moreMenu, () => els.moreMenu.hidePopover());
         bindSheet(els.about, () => closeDialog(els.about));
+        // Another tab saved: take its version over before this one saves again. A sleeping tab
+        // can miss the event, so coming back checks too.
+        window.addEventListener('storage', syncPrefs);
+        window.addEventListener('pageshow', syncPrefs);
+        document.addEventListener('visibilitychange', () => document.hidden || syncPrefs());
         document.addEventListener('pointerdown', addRipple);
         DARK_QUERY.addEventListener('change', applyTheme);
         window.addEventListener(
@@ -2085,6 +2091,25 @@
 
       function savePrefs() {
         writeJson(STORE_KEY, prefs);
+        lastStored = storedText();
+      }
+
+      function storedText() {
+        try {
+          return localStorage.getItem(STORE_KEY);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      // Takes over what another tab saved.
+      function syncPrefs() {
+        const text = storedText();
+        if (text === lastStored) return;
+        lastStored = text;
+        prefs = loadPrefs();
+        applyTheme();
+        renderRecent();
       }
 
       function remember(entry) {
