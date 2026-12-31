@@ -2169,8 +2169,10 @@
 
       // --- State Management ---
       let prefs = loadPrefs();
+      let lastStored = storedText(); // what this tab last read or saved, to notice other tabs
       let showErrors = false;
       let snackbarTimer = 0;
+      let snackbarFrame = 0;
       let ignorePopstate = 0;
       const dialogStack = [];
 
@@ -2230,6 +2232,11 @@
         bindSheet(els.moreMenu, () => els.moreMenu.hidePopover());
         bindSheet(els.about, () => closeDialog(els.about));
         bindSheet(els.help, () => closeDialog(els.help));
+        // Another tab saved: take its version over before this one saves again. A sleeping tab
+        // can miss the event, so coming back checks too.
+        window.addEventListener('storage', syncPrefs);
+        window.addEventListener('pageshow', syncPrefs);
+        document.addEventListener('visibilitychange', () => document.hidden || syncPrefs());
         document.addEventListener('pointerdown', addRipple);
         DARK_QUERY.addEventListener('change', applyTheme);
         window.addEventListener(
@@ -2331,6 +2338,27 @@
 
       function savePrefs() {
         writeJson(STORE_KEY, prefs);
+        lastStored = storedText();
+      }
+
+      function storedText() {
+        try {
+          return localStorage.getItem(STORE_KEY);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      // Takes over what another tab saved. An Undo from before would replace it, so it goes.
+      function syncPrefs() {
+        const text = storedText();
+        if (text === lastStored) return;
+        lastStored = text;
+        prefs = loadPrefs();
+        if (els.snackbarAction.onAction) hideSnackbar();
+        applyTheme();
+        syncForm();
+        render();
       }
 
       function applyPreset(id) {
@@ -2812,7 +2840,9 @@
         els.snackbarAction.hidden = !actionLabel;
         els.snackbarAction.textContent = actionLabel || '';
         els.snackbarAction.onAction = onAction;
-        requestAnimationFrame(() => els.snackbar.classList.add('show'));
+        // A background tab runs this frame only when shown again, so hiding cancels it.
+        cancelAnimationFrame(snackbarFrame);
+        snackbarFrame = requestAnimationFrame(() => els.snackbar.classList.add('show'));
         clearTimeout(snackbarTimer);
         snackbarTimer = setTimeout(hideSnackbar, long ? 5000 : 3000);
       }
@@ -2823,6 +2853,7 @@
       }
 
       function hideSnackbar() {
+        cancelAnimationFrame(snackbarFrame);
         clearTimeout(snackbarTimer);
         els.snackbar.classList.remove('show');
       }
