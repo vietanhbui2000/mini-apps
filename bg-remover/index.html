@@ -21,7 +21,7 @@
     />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,add_photo_alternate,arrow_outward,brightness_auto,check,close,code,colorize,compare,content_copy,dark_mode,delete,delete_sweep,download,error,info,light_mode,more_vert,open_in_full,person&display=block"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,add_photo_alternate,arrow_outward,auto_awesome,brightness_auto,check,close,code,colorize,compare,content_copy,dark_mode,delete,delete_sweep,download,error,info,light_mode,more_vert,open_in_full,person,restart_alt&display=block"
     />
 
     <style>
@@ -644,32 +644,6 @@
         }
       }
 
-      /* The model download fills its own line in the Model row. The row stays a centered row,
-         like its neighbours, and the line wraps under the text at full width. */
-      .model-line {
-        display: block;
-        flex: 1 1 100%;
-        width: 100%;
-        height: 12px;
-        overflow: visible;
-        color: var(--primary);
-      }
-
-      .wave,
-      .track {
-        fill: none;
-        stroke-linecap: round;
-        stroke-width: 4;
-      }
-
-      .wave {
-        stroke: currentColor;
-      }
-
-      .track {
-        stroke: var(--secondary-container);
-      }
-
       /* Two lines: the image and its place in the batch, then its state or result. Each cuts
          off on its own, and only the name gives way, so a long name never hides the position
          or the result. */
@@ -893,28 +867,12 @@
           0 0 / 12px 12px;
       }
 
-      .model-note {
+      .note {
         margin: 8px 16px 0;
         color: var(--on-surface-variant);
         font-size: 12px;
         line-height: 16px;
         letter-spacing: 0.4px;
-      }
-
-      .model-note a {
-        color: var(--primary);
-      }
-
-      /* Trailing icon buttons in a row, pulled in so their icons line up with the row's edge. */
-      .row-actions {
-        display: flex;
-        flex: none;
-        gap: 4px;
-        margin-right: -8px;
-      }
-
-      a.icon-btn {
-        text-decoration: none;
       }
 
       /* --- Settings --- */
@@ -1557,6 +1515,29 @@
         padding: 24px;
       }
 
+      .dialog.confirm {
+        max-width: 400px;
+      }
+
+      .dialog-text {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 24px 24px 0;
+        color: var(--on-surface-variant);
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0.25px;
+      }
+
+      .dialog-text .dialog-title {
+        color: var(--on-surface);
+      }
+
+      .btn-danger {
+        color: var(--error);
+      }
+
       /* Menu */
       .menu {
         position: fixed;
@@ -1617,6 +1598,11 @@
       .menu-item .icon {
         color: var(--on-surface-variant);
         font-size: 20px;
+      }
+
+      .menu-item.danger,
+      .menu-item.danger .icon {
+        color: var(--error);
       }
 
       /* Trailing supporting text, such as the current value of a setting. */
@@ -1955,63 +1941,6 @@
         </div>
 
         <div class="settings">
-          <h2 class="sect-title">Model</h2>
-          <div class="group">
-            <div class="row">
-              <span class="row-text">
-                <span>RMBG-1.4 by BRIA AI</span>
-                <span class="row-sub" id="model-sub"></span>
-              </span>
-              <span class="row-actions">
-                <a
-                  class="icon-btn state"
-                  href="https://huggingface.co/briaai/RMBG-1.4"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="About this model on Hugging Face"
-                  title="About this model on Hugging Face"
-                >
-                  <span class="icon" aria-hidden="true">info</span>
-                </a>
-                <button
-                  class="icon-btn state"
-                  id="download-model-btn"
-                  type="button"
-                  aria-label="Download the model now"
-                  title="Download the model now"
-                >
-                  <span class="icon" aria-hidden="true">download</span>
-                </button>
-                <button
-                  class="icon-btn state"
-                  id="delete-model-btn"
-                  type="button"
-                  aria-label="Delete downloaded model"
-                  title="Delete downloaded model"
-                  hidden
-                >
-                  <span class="icon" aria-hidden="true">delete</span>
-                </button>
-              </span>
-              <svg
-                class="model-line"
-                id="model-line"
-                role="progressbar"
-                aria-labelledby="model-sub"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                hidden
-              >
-                <path class="track" id="model-track" />
-                <path class="wave" id="model-wave" />
-              </svg>
-            </div>
-          </div>
-          <p class="model-note">
-            Free for non-commercial use. The model and its runtime get downloaded once, then work
-            even when you're offline. Images never leave your device.
-          </p>
-
           <h2 class="sect-title">Adjust</h2>
           <div class="group">
             <div class="row">
@@ -2066,6 +1995,11 @@
               </div>
             </div>
           </div>
+
+          <p class="note">
+            <span id="model-note"></span> It’s free for non-commercial use. Images never leave your
+            device.
+          </p>
         </div>
       </div>
     </main>
@@ -2090,6 +2024,15 @@
         <span class="icon" id="theme-icon" aria-hidden="true">brightness_auto</span>Theme
         <span class="menu-trail" id="theme-name">Auto</span>
       </button>
+      <button class="menu-item state" id="model-btn" type="button" role="menuitem">
+        <span class="icon" id="model-icon" aria-hidden="true">download</span
+        ><span id="model-label">Download model</span>
+        <span class="menu-trail" id="model-trail"></span>
+      </button>
+      <button class="menu-item state danger" id="reset-btn" type="button" role="menuitem">
+        <span class="icon" aria-hidden="true">restart_alt</span>Reset app data
+      </button>
+      <div class="menu-divider" role="separator"></div>
       <button class="menu-item state" type="button" role="menuitem" data-action="about">
         <span class="icon" aria-hidden="true">info</span>About
       </button>
@@ -2127,6 +2070,17 @@
       </div>
     </dialog>
 
+    <dialog class="dialog confirm" id="reset" aria-labelledby="reset-title">
+      <div class="dialog-text">
+        <h2 class="dialog-title" id="reset-title">Reset app data?</h2>
+        <p>This deletes your settings, the downloaded model and the images here. You can’t undo it.</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-text state" type="button" data-close>Cancel</button>
+        <button class="btn btn-text btn-danger state" id="reset-confirm" type="button">Reset</button>
+      </div>
+    </dialog>
+
     <dialog class="dialog bottom-sheet" id="about" aria-labelledby="about-title">
       <div class="about-head">
         <img class="about-icon" src="favicon.svg" alt="" width="64" height="64" />
@@ -2148,6 +2102,16 @@
         >
           <span class="icon" aria-hidden="true">code</span>
           <span class="about-text"><small>Source code</small>GitHub</span>
+          <span class="icon trail" aria-hidden="true">arrow_outward</span>
+        </a>
+        <a
+          class="about-row state"
+          href="https://huggingface.co/briaai/RMBG-1.4"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="icon" aria-hidden="true">auto_awesome</span>
+          <span class="about-text"><small>Background removal</small>RMBG-1.4 by BRIA AI</span>
           <span class="icon trail" aria-hidden="true">arrow_outward</span>
         </a>
       </div>
@@ -2227,7 +2191,7 @@
         return image.putAlpha(mask).rgba();
       }
 
-      // A job without a file only loads the model: the Model row's Download button.
+      // A job without a file only loads the model: ⋮ → Download model.
       async function run({ id, file, backend }) {
         try {
           ready ??= loadWithFallback(backend).catch((err) => {
@@ -2268,9 +2232,10 @@
       // WebGPU runs the 16-bit model in about a second. Without it, the 8-bit model runs on the
       // CPU: half the download, but it takes half a minute or more per image. `mb` is the first
       // download: the model (88 or 44 MB) plus about 6 MB of library and ONNX runtime.
+      // `modelMb` is the model alone, which is what deleting it frees.
       const BACKENDS = {
-        webgpu: { device: 'webgpu', dtype: 'fp16', file: 'onnx/model_fp16.onnx', mb: 94 },
-        wasm: { device: 'wasm', dtype: 'q8', file: 'onnx/model_quantized.onnx', mb: 50 },
+        webgpu: { device: 'webgpu', dtype: 'fp16', file: 'onnx/model_fp16.onnx', mb: 94, modelMb: 88 },
+        wasm: { device: 'wasm', dtype: 'q8', file: 'onnx/model_quantized.onnx', mb: 50, modelMb: 44 },
       };
       const PREVIEW_MAX = 2048; // sharp on 2x screens at the stage's widest
       const ALPHA_CUTOFF = 8; // pixels fainter than this don't count as subject when cropping
@@ -2319,7 +2284,6 @@
       let modelCached = false;
       let phase = 'idle'; // 'idle' | 'loading' (model download or load) | 'running'
       let loadProgress = { loaded: 0, total: 0 };
-      let waveFrame = 0;
       let showOriginal = false;
       // The viewer's zoom: the canvas's scale, and its offset from where it sits unzoomed.
       const view = { scale: 1, x: 0, y: 0 };
@@ -2334,7 +2298,7 @@
       let current = null; // the image in the preview
       let working = null; // the image in the model now
       let nextId = 0;
-      let preloadId = 0; // a model download started from the Model row, without an image
+      let preloadId = 0; // a model download started from the ⋮ menu, without an image
       let following = true; // the preview moves to each result as the model finishes it
       let selectToken = 0; // the newest pick; an older one still decoding gives way
       let selecting = null; // the image whose pick is decoding
@@ -2345,13 +2309,18 @@
       // --- DOM Elements ---
       const els = {
         appbar: document.getElementById('appbar'),
+        resetBtn: document.getElementById('reset-btn'),
+        reset: document.getElementById('reset'),
+        resetConfirm: document.getElementById('reset-confirm'),
         themeBtn: document.getElementById('theme-btn'),
         themeIcon: document.getElementById('theme-icon'),
         themeName: document.getElementById('theme-name'),
         moreBtn: document.getElementById('more-btn'),
         moreMenu: document.getElementById('more-menu'),
-        deleteModelBtn: document.getElementById('delete-model-btn'),
-        downloadModelBtn: document.getElementById('download-model-btn'),
+        modelBtn: document.getElementById('model-btn'),
+        modelIcon: document.getElementById('model-icon'),
+        modelLabel: document.getElementById('model-label'),
+        modelTrail: document.getElementById('model-trail'),
         clearBtn: document.getElementById('clear-btn'),
         strip: document.getElementById('strip'),
         addThumb: document.getElementById('add-thumb'),
@@ -2372,9 +2341,6 @@
         viewerBody: document.getElementById('viewer-body'),
         viewerCanvas: document.getElementById('viewer-canvas'),
         status: document.getElementById('status'),
-        modelLine: document.getElementById('model-line'),
-        modelWave: document.getElementById('model-wave'),
-        modelTrack: document.getElementById('model-track'),
         fileName: document.getElementById('file-name'),
         fileTitle: document.getElementById('file-title'),
         filePosition: document.getElementById('file-position'),
@@ -2387,7 +2353,7 @@
         customSwatch: document.getElementById('custom-swatch'),
         customColor: document.getElementById('custom-color'),
         crop: document.getElementById('crop'),
-        modelSub: document.getElementById('model-sub'),
+        modelNote: document.getElementById('model-note'),
         formatNote: document.getElementById('format-note'),
         workerSrc: document.getElementById('worker-src'),
         snackbar: document.getElementById('snackbar'),
@@ -2422,9 +2388,13 @@
           { passive: true },
         );
         els.themeBtn.addEventListener('click', cycleTheme);
+        els.resetBtn.addEventListener('click', () => {
+          els.moreMenu.hidePopover();
+          openDialog(els.reset);
+        });
+        els.resetConfirm.addEventListener('click', resetApp);
         els.moreBtn.addEventListener('click', () => toggleMenu(els.moreMenu, els.moreBtn));
-        els.deleteModelBtn.addEventListener('click', deleteModel);
-        els.downloadModelBtn.addEventListener('click', preloadModel);
+        els.modelBtn.addEventListener('click', () => (modelCached ? deleteModel() : preloadModel()));
         els.clearBtn.addEventListener('click', clearImages);
         els.addThumb.addEventListener('click', () => els.fileInput.click());
         els.strip.addEventListener('keydown', handleStripKeydown);
@@ -2482,8 +2452,9 @@
         });
 
         // Dialogs
+        bindBackdropClose(els.reset);
         bindBackdropClose(els.about);
-        for (const dialog of [els.about, els.viewer]) {
+        for (const dialog of [els.reset, els.about, els.viewer]) {
           dialog.addEventListener('close', () => onDialogClosed(dialog));
           dialog.addEventListener('click', (e) => {
             if (e.target.closest('[data-close]')) closeDialog(dialog);
@@ -2664,13 +2635,15 @@
           phase = 'loading';
           loadProgress = { loaded: data.loaded, total: data.total };
           renderModel();
-          renderWaves();
+          renderStatus();
         } else if (preloadId && data.id === preloadId) {
           preloadId = 0;
           if (!working) phase = 'idle';
           if (data.type === 'error') {
             console.error(data.message);
             showError('Couldn’t download the model. Check your connection and try again.');
+          } else {
+            showSnackbar('Model downloaded.');
           }
           refreshModelCached();
           renderAll();
@@ -2698,17 +2671,23 @@
         phase = 'loading';
         loadProgress = { loaded: 0, total: 0 };
         renderAll();
+        showSnackbar('Downloading the model.');
         getWorker().postMessage({ id: preloadId, file: null, backend: await backendFor() });
+      }
+
+      // The library's cache isn't only this app's, so just the model's own files go.
+      async function deleteModelFiles() {
+        const cache = await caches.open(MODEL_CACHE);
+        const keys = await cache.keys();
+        await Promise.all(
+          keys.filter((r) => r.url.includes(`/${MODEL_ID}/`)).map((r) => cache.delete(r)),
+        );
       }
 
       async function deleteModel() {
         if (phase !== 'idle') return showError('Wait for the images to finish.');
         try {
-          const cache = await caches.open(MODEL_CACHE);
-          const keys = await cache.keys();
-          await Promise.all(
-            keys.filter((r) => r.url.includes(`/${MODEL_ID}/`)).map((r) => cache.delete(r)),
-          );
+          await deleteModelFiles();
         } catch (err) {
           return showError('Couldn’t delete the model.');
         }
@@ -3098,6 +3077,23 @@
         }
       }
 
+      // Reset ---------------------------------------------------------------------------
+
+      // Deletes everything the app keeps on this device, and starts it again. Closing the dialog
+      // goes back in history, so the page loads again only once that's done.
+      async function resetApp() {
+        worker?.terminate();
+        try {
+          if (self.caches) await deleteModelFiles();
+          localStorage.removeItem(STORE_KEY);
+        } catch (err) {
+          return showError('Couldn’t reset the app.');
+        }
+        const restart = () => location.replace(location.pathname);
+        window.addEventListener('popstate', restart, { once: true });
+        closeDialog(els.reset);
+      }
+
       // Theme ---------------------------------------------------------------------------
 
       function applyTheme() {
@@ -3410,7 +3406,6 @@
           els.filePosition.textContent = position;
           els.fileDetail.textContent = imageDetail(shown);
         }
-        renderWaves();
       }
 
       // The image's size once its background is gone; until then, where it is in the queue.
@@ -3421,30 +3416,14 @@
         }
         if (entry.status === 'failed') return 'Couldn’t remove the background';
         if (entry.status === 'waiting') return stalled ? 'Waiting for the model' : 'Waiting…';
-        if (phase === 'loading') return modelCached ? 'Getting ready…' : 'Downloading the model…';
+        if (phase === 'loading') {
+          if (modelCached) return 'Getting ready…';
+          const { loaded, total } = loadProgress;
+          return total
+            ? `Downloading the model · ${formatMb(loaded)} of ${formatMb(total)} MB`
+            : 'Downloading the model…';
+        }
         return backend === BACKENDS.wasm ? 'Processing on the CPU, up to a minute…' : 'Processing…';
-      }
-
-      // Share of the model downloaded, or null when nothing is downloading.
-      function downloadShare() {
-        if (phase !== 'loading' || modelCached) return null;
-        const { loaded, total } = loadProgress;
-        return total ? loaded / total : 0;
-      }
-
-      // The Model row's wave moves and fills up with the download while anything is in
-      // progress.
-      function renderWaves() {
-        cancelAnimationFrame(waveFrame);
-        if (phase === 'idle') return;
-        const frame = (now) => {
-          const shift = REDUCED_MOTION.matches ? 0 : now / 300;
-          const share = downloadShare();
-          if (share !== null)
-            drawLine(els.modelLine, els.modelWave, els.modelTrack, share, 3, shift);
-          if (!REDUCED_MOTION.matches) waveFrame = requestAnimationFrame(frame);
-        };
-        frame(performance.now());
       }
 
       // The main Download saves every finished image; Copy and the viewer act on the one shown.
@@ -3466,56 +3445,22 @@
         els.clearBtn.disabled = !images.length;
       }
 
-      // The Model row's buttons: Download before the model is here, Delete after.
+      // The menu item downloads the model before it's here and deletes it after. The note under
+      // the settings says how big the download is and where the model runs.
       function renderModel() {
-        // Focus moves to the button taking its place, rather than falling back to the page.
-        const swap = modelCached ? els.downloadModelBtn : els.deleteModelBtn;
-        const refocus = document.activeElement === swap;
-        els.downloadModelBtn.hidden = modelCached;
-        els.deleteModelBtn.hidden = !modelCached;
-        if (refocus) (modelCached ? els.deleteModelBtn : els.downloadModelBtn).focus();
-        els.downloadModelBtn.disabled = phase !== 'idle';
-        els.deleteModelBtn.disabled = phase !== 'idle';
-        if (!backend) {
-          els.modelSub.textContent = 'Checking this device…';
-          return;
-        }
-        const where = backend === BACKENDS.webgpu ? 'your GPU' : 'your CPU';
-        const share = downloadShare();
+        els.modelIcon.textContent = modelCached ? 'delete' : 'download';
+        els.modelLabel.textContent = modelCached ? 'Delete model' : 'Download model';
+        els.modelBtn.disabled = !backend || phase !== 'idle';
+        if (!backend) return;
         const { loaded, total } = loadProgress;
-        // SVG elements have no `hidden` property, only the attribute.
-        els.modelLine.toggleAttribute('hidden', share === null);
-        if (share === null) {
-          els.modelSub.textContent = modelCached
-            ? `Downloaded. Runs offline on ${where}.`
-            : `About ${backend.mb} MB, downloads on first use. Runs on ${where}.`;
-        } else {
-          els.modelSub.textContent = total
-            ? `Downloading · ${formatMb(loaded)} of ${formatMb(total)} MB`
-            : 'Starting the download…';
-          els.modelLine.setAttribute('aria-valuenow', Math.round(share * 100));
-        }
-      }
-
-      // M3 wavy linear indicator: a wave up to `p`, then a gap and a flat track.
-      function drawLine(svg, wave, track, p, amp, shift) {
-        const w = svg.clientWidth;
-        const h = svg.clientHeight;
-        if (!w) return;
-        const mid = h / 2;
-        const inset = 4;
-        const end = inset + (w - inset * 2) * p;
-        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-        let d = '';
-        if (p > 0) {
-          for (let x = inset; x <= end; x += 1.5) {
-            const y = mid + amp * Math.sin((x / 24) * Math.PI * 2 - shift);
-            d += `${d ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(2)}`;
-          }
-        }
-        wave.setAttribute('d', d);
-        const trackStart = p > 0 ? end + 10 : inset;
-        track.setAttribute('d', trackStart < w - inset ? `M${trackStart} ${mid}H${w - inset}` : '');
+        const downloading = phase === 'loading' && !modelCached;
+        const share = total ? Math.round((loaded / total) * 100) : 0;
+        const size = modelCached ? backend.modelMb : backend.mb;
+        els.modelTrail.textContent = downloading ? `${share}%` : `${size} MB`;
+        const where = backend === BACKENDS.webgpu ? 'your GPU' : 'your CPU';
+        els.modelNote.textContent = modelCached
+          ? `The model is downloaded and works offline on ${where}.`
+          : `The model downloads once, about ${backend.mb} MB, then works offline on ${where}.`;
       }
 
       // Messages with an action stay 5s so there's time to react; plain ones 3s.
