@@ -21,7 +21,7 @@
     />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=arrow_outward,audio_file,brightness_auto,check,close,code,content_copy,dark_mode,delete,delete_sweep,description,download,graphic_eq,info,light_mode,mic,more_vert,pause,person,play_arrow,schedule,stop,upload_file&display=block"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=arrow_outward,audio_file,brightness_auto,check,close,code,content_copy,dark_mode,delete,delete_sweep,description,download,download_done,graphic_eq,info,light_mode,mic,more_vert,pause,person,play_arrow,restart_alt,schedule,stop,upload_file&display=block"
     />
 
     <style>
@@ -1180,6 +1180,10 @@
         padding: 24px;
       }
 
+      .btn-danger {
+        color: var(--error);
+      }
+
       .dialog.confirm {
         max-width: 400px;
       }
@@ -1197,6 +1201,45 @@
 
       .dialog-text .dialog-title {
         color: var(--on-surface);
+      }
+
+      /* --- Downloaded models --- */
+      .group {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        overflow-y: auto;
+        margin: 24px 24px 0;
+        border-radius: var(--shape-lg-plus);
+      }
+
+      .row {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 16px;
+        min-height: 64px;
+        padding: 12px 12px 12px 16px;
+        border-radius: var(--shape-xs);
+        background: var(--surface-bright);
+      }
+
+      .row-text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .row-sub {
+        color: var(--on-surface-variant);
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0.25px;
+      }
+
+      #delete-models-btn {
+        margin-right: auto;
       }
 
       /* Menu */
@@ -1259,6 +1302,11 @@
       .menu-item .icon {
         color: var(--on-surface-variant);
         font-size: 20px;
+      }
+
+      .menu-item.danger,
+      .menu-item.danger .icon {
+        color: var(--error);
       }
 
       /* Trailing supporting text, such as the current value of a setting. */
@@ -1631,15 +1679,19 @@
       <button class="menu-item state" id="clear-btn" type="button" role="menuitem">
         <span class="icon" aria-hidden="true">delete_sweep</span>Clear transcript
       </button>
-      <button class="menu-item state" id="delete-models-btn" type="button" role="menuitem">
-        <span class="icon" aria-hidden="true">delete</span>Delete models
-        <span class="menu-trail" id="models-size"></span>
-      </button>
       <div class="menu-divider" role="separator"></div>
       <button class="menu-item state" id="theme-btn" type="button" role="menuitem">
         <span class="icon" id="theme-icon" aria-hidden="true">brightness_auto</span>Theme
         <span class="menu-trail" id="theme-name">Auto</span>
       </button>
+      <button class="menu-item state" id="models-btn" type="button" role="menuitem">
+        <span class="icon" aria-hidden="true">download_done</span>Downloaded models
+        <span class="menu-trail" id="models-size"></span>
+      </button>
+      <button class="menu-item state danger" id="reset-btn" type="button" role="menuitem">
+        <span class="icon" aria-hidden="true">restart_alt</span>Reset app data
+      </button>
+      <div class="menu-divider" role="separator"></div>
       <button class="menu-item state" id="about-btn" type="button" role="menuitem">
         <span class="icon" aria-hidden="true">info</span>About
       </button>
@@ -1657,6 +1709,17 @@
       </button>
     </div>
 
+    <dialog class="dialog confirm" id="reset" aria-labelledby="reset-title">
+      <div class="dialog-text">
+        <h2 class="dialog-title" id="reset-title">Reset app data?</h2>
+        <p>This deletes your settings, the downloaded models and the current transcript. You can’t undo it.</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-text state" type="button" data-close>Cancel</button>
+        <button class="btn btn-text btn-danger state" id="reset-confirm" type="button">Reset</button>
+      </div>
+    </dialog>
+
     <dialog class="dialog bottom-sheet" id="about" aria-labelledby="about-title">
       <div class="about-head">
         <img class="about-icon" src="favicon.svg" alt="" width="64" height="64" />
@@ -1670,16 +1733,6 @@
         </div>
         <a
           class="about-row state"
-          href="https://github.com/dkaraush/tinyasr"
-          target="_blank"
-          rel="noopener"
-        >
-          <span class="icon" aria-hidden="true">graphic_eq</span>
-          <span class="about-text"><small>Speech recognition</small>TinyASR</span>
-          <span class="icon trail" aria-hidden="true">arrow_outward</span>
-        </a>
-        <a
-          class="about-row state"
           href="https://github.com/vietanhbui2000/mini-apps/tree/main/speech-to-text"
           target="_blank"
           rel="noopener"
@@ -1688,9 +1741,31 @@
           <span class="about-text"><small>Source code</small>GitHub</span>
           <span class="icon trail" aria-hidden="true">arrow_outward</span>
         </a>
+        <a
+          class="about-row state"
+          href="https://github.com/dkaraush/tinyasr"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="icon" aria-hidden="true">graphic_eq</span>
+          <span class="about-text"><small>Speech recognition</small>TinyASR</span>
+          <span class="icon trail" aria-hidden="true">arrow_outward</span>
+        </a>
       </div>
       <div class="dialog-actions">
         <button class="btn btn-text state" type="button" data-close>Close</button>
+      </div>
+    </dialog>
+
+    <dialog class="dialog bottom-sheet" id="models" aria-labelledby="models-title">
+      <div class="dialog-text">
+        <h2 class="dialog-title" id="models-title">Downloaded models</h2>
+        <p>Deleted models download again when needed.</p>
+      </div>
+      <div class="group" id="model-list"></div>
+      <div class="dialog-actions">
+        <button class="btn btn-danger state" id="delete-models-btn" type="button">Delete all</button>
+        <button class="btn btn-text state" type="button" data-close autofocus>Close</button>
       </div>
     </dialog>
 
@@ -1768,7 +1843,7 @@
         'https://cdn.jsdelivr.net/gh/dkaraush/tinyasr@c2e03f26442ab2e4b9e14c3919a85eede2f86d84/web/';
       const MODELS =
         'https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/';
-      const MODEL_CACHE = 'speech-to-text-models'; // the page deletes it from the ⋮ menu
+      const MODEL_CACHE = 'speech-to-text-models'; // the page lists and deletes what's in it
       const RATE = 16000;
       // Beam widths, how many readings the engine weighs: 1 keeps up with live speech on slow
       // phones, 0 is its default (4), a little more accurate for files.
@@ -1836,8 +1911,8 @@
 
       class DownloadError extends Error {}
 
-      // Files are kept in the app's own Cache Storage so ⋮ → Delete models can remove them. With
-      // storage blocked, they come from the network each time.
+      // Files are kept in the app's own Cache Storage so ⋮ → Downloaded models can remove them.
+      // With storage blocked, they come from the network each time.
       async function getFile(url, onProgress) {
         let cache = null;
         try {
@@ -2295,6 +2370,7 @@
       let ignorePopstate = 0;
       const dialogStack = [];
       let worker = null;
+      let resetting = false; // while the app's data is being deleted
       // What's going on: 'idle', 'opening' (the microphone), 'listening', 'paused', 'finishing'
       // (stopped, last words on their way), 'reading' (a file), 'transcribing'.
       let phase = 'idle';
@@ -2365,8 +2441,14 @@
         downloadMenu: document.getElementById('download-menu'),
         timestampsBtn: document.getElementById('timestamps-btn'),
         clearBtn: document.getElementById('clear-btn'),
-        deleteModelsBtn: document.getElementById('delete-models-btn'),
+        modelsBtn: document.getElementById('models-btn'),
         modelsSize: document.getElementById('models-size'),
+        models: document.getElementById('models'),
+        modelList: document.getElementById('model-list'),
+        deleteModelsBtn: document.getElementById('delete-models-btn'),
+        resetBtn: document.getElementById('reset-btn'),
+        reset: document.getElementById('reset'),
+        resetConfirm: document.getElementById('reset-confirm'),
         themeBtn: document.getElementById('theme-btn'),
         themeIcon: document.getElementById('theme-icon'),
         themeName: document.getElementById('theme-name'),
@@ -2399,6 +2481,7 @@
         bindSheet(els.moreMenu, () => els.moreMenu.hidePopover());
         bindSheet(els.downloadMenu, () => els.downloadMenu.hidePopover());
         bindSheet(els.about, () => closeDialog(els.about));
+        bindSheet(els.models, () => closeDialog(els.models));
         document.addEventListener('pointerdown', addRipple);
         DARK_QUERY.addEventListener('change', applyTheme);
         window.addEventListener(
@@ -2477,7 +2560,7 @@
 
         // Menu
         els.moreBtn.addEventListener('click', () => {
-          renderModels();
+          renderModelsItem();
           toggleMenu(els.moreMenu, els.moreBtn);
         });
         els.moreMenu.addEventListener('keydown', handleMenuKeydown);
@@ -2490,12 +2573,22 @@
           renderTimeline();
         });
         els.clearBtn.addEventListener('click', clearTranscript);
+        els.modelsBtn.addEventListener('click', openModels);
+        els.modelList.addEventListener('click', (e) => {
+          const button = e.target.closest('button');
+          if (button) deleteModel(button.closest('.row'));
+        });
         els.deleteModelsBtn.addEventListener('click', deleteModels);
         els.themeBtn.addEventListener('click', cycleTheme);
+        els.resetBtn.addEventListener('click', () => {
+          els.moreMenu.hidePopover();
+          openDialog(els.reset);
+        });
+        els.resetConfirm.addEventListener('click', resetApp);
         els.aboutBtn.addEventListener('click', () => openDialog(els.about));
 
         // Dialogs
-        for (const dialog of [els.about, els.replace]) {
+        for (const dialog of [els.reset, els.about, els.models, els.replace]) {
           bindBackdropClose(dialog);
           dialog.addEventListener('close', () => onDialogClosed(dialog));
           dialog.addEventListener('click', (e) => {
@@ -2517,7 +2610,7 @@
 
         document.addEventListener('visibilitychange', onVisibilityChange);
         window.addEventListener('beforeunload', (e) => {
-          if (hasUnsaved()) e.preventDefault(); // the browser asks, in its own words
+          if (!resetting && hasUnsaved()) e.preventDefault(); // the browser asks, in its own words
         });
 
         els.snackbarAction.addEventListener('click', () => {
@@ -2667,8 +2760,7 @@
       // transcript before it comes back.
       function cancelJob() {
         job++;
-        worker?.terminate();
-        worker = null;
+        stopWorker();
         endJob();
         const transcript = transcripts[prefs.mode];
         transcript.words.push(...transcript.open, ...transcript.tail);
@@ -3210,33 +3302,91 @@
 
       // Models --------------------------------------------------------------------------
 
-      // Bytes of the engine and models saved on this device, or 0 when none are (or storage is
-      // blocked).
-      async function modelsSize() {
+      // What's downloaded: { name, size, urls, shared }, by name. One model can cover several
+      // languages. The engine and the language detector serve all of them, so they're one entry.
+      async function downloadedModels() {
+        const models = new Map();
         try {
-          if (!(await caches.has(MODEL_CACHE))) return 0; // opening would create it
+          if (!(await caches.has(MODEL_CACHE))) return []; // opening would create it
           const cache = await caches.open(MODEL_CACHE);
-          const responses = await cache.matchAll();
-          const blobs = await Promise.all(responses.map((r) => r.blob()));
-          return blobs.reduce((total, blob) => total + blob.size, 0);
+          for (const { url } of await cache.keys()) {
+            const { size } = await (await cache.match(url)).blob();
+            const name = modelLanguages(url.split('/').at(-1).replace('.gz', ''));
+            const model = models.get(name) || { name, size: 0, urls: [], shared: !name };
+            model.size += size;
+            model.urls.push(url);
+            models.set(name, model);
+          }
         } catch (err) {
-          return 0;
+          return [];
         }
+        return [...models.values()].sort(
+          (a, b) => a.shared - b.shared || a.name.localeCompare(b.name),
+        );
       }
 
-      // The worker holds a model in memory too, so it stops with them. There's no Undo: the
-      // next transcription downloads what it needs again.
+      // The languages a model file covers, without their variants: "Arabic", not one for each
+      // country. Empty for the files every language needs.
+      function modelLanguages(file) {
+        const names = LANGUAGES.filter(([code]) => PACKS[code] === file).map(([, name]) =>
+          name.replace(/ \(.*/, ''),
+        );
+        return [...new Set(names)].join(', ');
+      }
+
+      async function openModels() {
+        await renderModelList();
+        if (phase === 'idle' && els.modelList.children.length) openDialog(els.models);
+      }
+
+      // Deleting has no Undo: the next transcription downloads what it needs again.
+      async function deleteModel(row) {
+        const next = row.nextElementSibling || row.previousElementSibling;
+        try {
+          const cache = await caches.open(MODEL_CACHE);
+          await Promise.all(row.urls.map((url) => cache.delete(url)));
+        } catch (err) {
+          return showError('Couldn’t delete the model.');
+        }
+        stopWorker();
+        row.remove();
+        (next?.querySelector('button') || els.models.querySelector('[data-close]')).focus();
+      }
+
       async function deleteModels() {
-        const size = await modelsSize();
-        if (phase !== 'idle') return showError('Wait for the transcription to finish.');
         try {
           await caches.delete(MODEL_CACHE);
         } catch (err) {
           return showError('Couldn’t delete the models.');
         }
+        stopWorker();
+        closeDialog(els.models);
+        showSnackbar('Models deleted.');
+      }
+
+      // The worker holds a model in memory too, so it goes with them.
+      function stopWorker() {
         worker?.terminate();
         worker = null;
-        showSnackbar(`Models deleted (${formatSize(size)}). They download again when needed.`);
+      }
+
+      // Reset ---------------------------------------------------------------------------
+
+      // Deletes everything the app keeps on this device, and starts it again. Closing the dialog
+      // goes back in history, so the page loads again only once that's done.
+      async function resetApp() {
+        resetting = true; // no question about unsaved work
+        stopWorker();
+        try {
+          await self.caches?.delete(MODEL_CACHE);
+          localStorage.removeItem(STORE_KEY);
+        } catch (err) {
+          resetting = false;
+          return showError('Couldn’t reset the app.');
+        }
+        const restart = () => location.replace(location.pathname);
+        window.addEventListener('popstate', restart, { once: true });
+        closeDialog(els.reset);
       }
 
       // Theme ---------------------------------------------------------------------------
@@ -3608,10 +3758,32 @@
       }
 
       // The menu item shows the space the models take, and turns off when there are none.
-      async function renderModels() {
-        const size = await modelsSize();
+      async function renderModelsItem() {
+        const size = (await downloadedModels()).reduce((sum, model) => sum + model.size, 0);
         els.modelsSize.textContent = size ? formatSize(size) : '';
-        els.deleteModelsBtn.disabled = !size || phase !== 'idle';
+        els.modelsBtn.disabled = !size || phase !== 'idle';
+      }
+
+      async function renderModelList() {
+        const rows = (await downloadedModels()).map(({ name, size, urls, shared }) => {
+          const row = document.createElement('div');
+          row.className = 'row';
+          row.urls = urls;
+          row.innerHTML = '<span class="row-text"><span></span><span class="row-sub"></span></span>';
+          const [title, sub] = row.firstChild.children;
+          title.textContent = shared ? 'Speech engine and language detector' : name;
+          sub.textContent = `${shared ? 'Needed for every language · ' : ''}${formatSize(size)}`;
+          if (shared) return row; // useless to delete while any language stays
+          const button = document.createElement('button');
+          button.className = 'icon-btn state';
+          button.type = 'button';
+          button.title = `Delete ${name}`;
+          button.setAttribute('aria-label', button.title);
+          button.innerHTML = '<span class="icon" aria-hidden="true">delete</span>';
+          row.append(button);
+          return row;
+        });
+        els.modelList.replaceChildren(...rows);
       }
 
       // Messages with an action stay 5s so there's time to react; plain ones 3s.
