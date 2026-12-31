@@ -197,6 +197,15 @@
         letter-spacing: 0.5px;
         -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      /* Make UI text unselectable like a normal app, but keep inputs selectable. */
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
       }
 
       button,
@@ -3081,7 +3090,7 @@
         } catch (err) {
           // Text beyond the largest QR version makes the library throw and the preview go blank.
           console.error(err);
-          if (!overflowShown) showError('Too much text for a QR code');
+          if (!overflowShown) showError('Too much text for a QR code.');
           overflowShown = true;
         } finally {
           els.holder.classList.remove('busy');
@@ -3105,7 +3114,7 @@
         if (!Object.values(snapshot).some(Boolean)) return;
         FIELD_IDS.forEach((id) => (document.getElementById(id).value = ''));
         refresh();
-        showSnackbar('Content cleared', 'Undo', () => {
+        showSnackbar('Content cleared.', 'Undo', () => {
           FIELD_IDS.forEach((id) => (document.getElementById(id).value = snapshot[id]));
           refresh();
         });
@@ -3114,7 +3123,7 @@
       // Logo ---------------------------------------------------------------------------------
 
       function loadLogo(file) {
-        if (!file.type.startsWith('image/')) return showError('Choose an image for the logo');
+        if (!file.type.startsWith('image/')) return showError('Choose an image for the logo.');
         const reader = new FileReader();
         reader.onload = () => {
           const img = new Image();
@@ -3125,7 +3134,7 @@
             renderStyle();
             refresh();
           };
-          img.onerror = () => showError('That image couldn’t be opened');
+          img.onerror = () => showError('That image couldn’t be opened.');
           img.src = reader.result;
         };
         reader.readAsDataURL(file);
@@ -3162,7 +3171,7 @@
         logo = null;
         renderStyle();
         refresh();
-        showSnackbar('Logo removed', 'Undo', () => {
+        showSnackbar('Logo removed.', 'Undo', () => {
           logo = previous;
           els.logoImg.src = logo.src;
           buildLogoImage(); // style settings may have changed while the logo was removed
@@ -3178,7 +3187,7 @@
       }
 
       async function download() {
-        if (!payload()) return showError('Choose a bank first');
+        if (!payload()) return showError('Choose a bank first.');
         const ext = checked('export-format');
         const name = els.filename.value.trim() || fileHint();
         try {
@@ -3195,19 +3204,19 @@
             });
             saveBlob(blob, `${name}.${ext}`);
           }
-          showSnackbar(`Saved ${name}.${ext}`);
+          showSnackbar(`${name}.${ext} saved.`);
         } catch (err) {
           console.error(err);
-          showError('Couldn’t create the image');
+          showError('Couldn’t create the image.');
         }
       }
 
       // The clipboard takes PNG only, whatever the chosen format.
       async function copyImage() {
         if (!navigator.clipboard || !window.ClipboardItem) {
-          return showError('This browser can’t copy images');
+          return showError('This browser can’t copy images.');
         }
-        if (!payload()) return showError('Choose a bank first');
+        if (!payload()) return showError('Choose a bank first.');
         const card = cardInfo();
         const makeBlob = async () => {
           if (card) return cardBlob(card, 'image/png');
@@ -3215,13 +3224,13 @@
         };
         try {
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': makeBlob() })]);
-          showSnackbar('Copied as a PNG image');
+          showSnackbar('Image copied.');
         } catch (err) {
           try {
             await navigator.clipboard.write([new ClipboardItem({ 'image/png': await makeBlob() })]);
-            showSnackbar('Copied as a PNG image');
+            showSnackbar('Image copied.');
           } catch (e) {
-            showError('Couldn’t copy the image');
+            showError('Couldn’t copy the image.');
           }
         }
       }
