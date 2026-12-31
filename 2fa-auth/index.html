@@ -21,7 +21,7 @@
     />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,arrow_outward,brightness_auto,check,close,code,content_copy,dark_mode,delete,download,edit,info,light_mode,more_vert,person,qr_code_scanner,search,shield_lock,upload&display=block"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,arrow_outward,brightness_auto,check,close,code,content_copy,dark_mode,delete,download,edit,info,light_mode,more_vert,person,qr_code_scanner,restart_alt,search,shield_lock,upload&display=block"
     />
 
     <style>
@@ -1149,6 +1149,14 @@
         padding: 24px;
       }
 
+      .dialog.confirm {
+        max-width: 400px;
+      }
+
+      .btn-danger {
+        color: var(--error);
+      }
+
       .dialog-actions .spacer {
         flex: 1;
       }
@@ -1725,6 +1733,10 @@
         <span class="icon" id="theme-icon" aria-hidden="true">brightness_auto</span>Theme
         <span class="menu-trail" id="theme-name">Auto</span>
       </button>
+      <button class="menu-item state danger" id="reset-btn" type="button" role="menuitem">
+        <span class="icon" aria-hidden="true">restart_alt</span>Reset app data
+      </button>
+      <div class="menu-divider" role="separator"></div>
       <button class="menu-item state" type="button" role="menuitem" data-action="about">
         <span class="icon" aria-hidden="true">info</span>About
       </button>
@@ -1847,6 +1859,17 @@
       </div>
     </dialog>
 
+    <dialog class="dialog confirm" id="reset" aria-labelledby="reset-title">
+      <div class="dialog-head">
+        <h2 class="dialog-title" id="reset-title">Reset app data?</h2>
+        <p class="dialog-text">This deletes all your accounts and settings. You can’t undo it. Export your accounts first if you still need them.</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-text state" type="button" data-close>Cancel</button>
+        <button class="btn btn-text btn-danger state" id="reset-confirm" type="button">Reset</button>
+      </div>
+    </dialog>
+
     <dialog class="dialog bottom-sheet" id="about" aria-labelledby="about-title">
       <div class="about-head">
         <img class="about-icon" src="favicon.svg" alt="" width="64" height="64" />
@@ -1924,6 +1947,9 @@
 
       // --- DOM Elements ---
       const els = {
+        resetBtn: document.getElementById('reset-btn'),
+        reset: document.getElementById('reset'),
+        resetConfirm: document.getElementById('reset-confirm'),
         themeBtn: document.getElementById('theme-btn'),
         themeIcon: document.getElementById('theme-icon'),
         themeName: document.getElementById('theme-name'),
@@ -2018,6 +2044,11 @@
 
         // Header
         els.themeBtn.addEventListener('click', cycleTheme);
+        els.resetBtn.addEventListener('click', () => {
+          els.moreMenu.hidePopover();
+          openDialog(els.reset);
+        });
+        els.resetConfirm.addEventListener('click', resetApp);
         els.moreBtn.addEventListener('click', () => toggleMenu(els.moreMenu, els.moreBtn));
         els.fab.addEventListener('click', () => openEditor());
 
@@ -2126,7 +2157,7 @@
         els.downloadBtn.addEventListener('click', downloadExport);
 
         // Dialogs
-        for (const dialog of [els.editor, els.importer, els.exporter, els.about]) {
+        for (const dialog of [els.editor, els.importer, els.exporter, els.reset, els.about]) {
           dialog.addEventListener('close', () => onDialogClosed(dialog));
           bindBackdropClose(dialog);
           dialog.addEventListener('click', (e) => {
@@ -2616,6 +2647,21 @@
         a.download = `2fa-accounts-${new Date().toISOString().slice(0, 10)}.txt`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      // Reset ---------------------------------------------------------------------------
+
+      // Deletes everything the app keeps on this device, and starts it again. Closing the dialog
+      // goes back in history, so the page loads again only once that's done.
+      function resetApp() {
+        try {
+          for (const key of [STORE_KEY, LEGACY_KEY]) localStorage.removeItem(key);
+        } catch (err) {
+          return showError('Couldn’t reset the app.');
+        }
+        const restart = () => location.replace(location.pathname);
+        window.addEventListener('popstate', restart, { once: true });
+        closeDialog(els.reset);
       }
 
       // Theme -----------------------------------------------------------------------
