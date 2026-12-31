@@ -200,6 +200,15 @@
         letter-spacing: 0.5px;
         -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      /* Make UI text unselectable like a normal app, but keep inputs selectable. */
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
       }
 
       button,
@@ -2356,7 +2365,7 @@
 
       function handleFile(file) {
         if (!isValidImageFile(file)) {
-          return showError('Choose a PNG, JPG, WebP or SVG image');
+          return showError('Choose a PNG, JPG, WebP or SVG image.');
         }
         const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg');
         const curState = current();
@@ -2366,7 +2375,7 @@
         // The previous image stays in place until the new one loads, so its URL is revoked then.
         const fail = () => {
           URL.revokeObjectURL(url);
-          showError('That image couldn’t be opened');
+          showError('That image couldn’t be opened.');
         };
         if (isSvg) vectorImages.add(img);
         img.onload = () => {
@@ -2422,7 +2431,7 @@
           }
           const name = `${mode}_${Math.max(...sizes)}x.icns`;
           downloadBlob(await buildIcnsBinary(entries), name);
-          showSnackbar(`Saved ${name}`);
+          showSnackbar(`${name} saved.`);
         } catch (err) {
           console.error(err);
           showError('Couldn’t create the icon. Try another image.');
