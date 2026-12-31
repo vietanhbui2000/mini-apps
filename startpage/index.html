@@ -215,6 +215,12 @@
         user-select: none;
       }
 
+      /* Browsers turn selection back on inside dialogs. */
+      dialog {
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
       /* Make UI text unselectable like a normal app, but keep inputs selectable. */
       input,
       textarea {
@@ -3588,6 +3594,10 @@
 
         // Ripples on every .state surface
         document.addEventListener('pointerdown', addRipple);
+        // Icons and links stay put when dragged, like a normal app's. Selected text still drags.
+        document.addEventListener('dragstart', (e) => {
+          if (e.target.matches?.('img, a')) e.preventDefault();
+        });
 
         // Another tab saved: take its version over before this one saves again. A sleeping tab
         // can miss the event, so coming back checks too.
