@@ -211,6 +211,15 @@
         letter-spacing: 0.5px;
         -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      /* Make UI text unselectable like a normal app, but keep inputs selectable. */
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
       }
 
       button,
@@ -3823,9 +3832,9 @@
           const data = JSON.parse(await file.text());
           if (!data || typeof data !== 'object' || Array.isArray(data))
             throw new Error('Not an object');
-          snapshotAndReplace(sanitizePrefs(data), 'Settings imported');
+          snapshotAndReplace(sanitizePrefs(data), 'Settings imported.');
         } catch (err) {
-          showError("That file isn't a Startpage settings export");
+          showError('That file isn’t a Startpage settings export.');
         }
       }
 
@@ -3838,14 +3847,14 @@
         try {
           const res = await fetch('startpage_settings.json');
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          snapshotAndReplace(sanitizePrefs(await res.json()), 'Settings imported');
+          snapshotAndReplace(sanitizePrefs(await res.json()), 'Settings imported.');
         } catch (err) {
-          showError("Couldn't load the welcome settings");
+          showError('Couldn’t load the welcome settings.');
         }
       }
 
       function resetPrefs() {
-        snapshotAndReplace(structuredClone(DEFAULT_PREFS), 'Settings reset to defaults');
+        snapshotAndReplace(structuredClone(DEFAULT_PREFS), 'Settings reset to defaults.');
       }
 
       // Theme & dynamic color --------------------------------------------------
@@ -3889,7 +3898,7 @@
           writeJson(SCHEME_KEY, { key, css });
           withViewTransition(() => setSchemeCss(css), animate);
         } catch (err) {
-          showError("Couldn't load colors. Check your connection.");
+          showError('Couldn’t load colors. Check your connection.');
         }
       }
 
@@ -4239,7 +4248,7 @@
         savePrefs();
         closeDialog(els.editor);
         refreshAll();
-        showSnackbar(`Deleted ${removed.name}`, 'Undo', () => replacePrefs(before));
+        showSnackbar(`${removed.name} deleted.`, 'Undo', () => replacePrefs(before));
       }
 
       function moveLink(from, to, keepFocus = false) {
