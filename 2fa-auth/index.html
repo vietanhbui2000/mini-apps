@@ -201,6 +201,15 @@
         letter-spacing: 0.5px;
         -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      /* Make UI text unselectable like a normal app, but keep inputs selectable. */
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
       }
 
       button,
@@ -2395,9 +2404,9 @@
         try {
           await navigator.clipboard.writeText(code);
         } catch (err) {
-          return showError('Couldn’t copy the code');
+          return showError('Couldn’t copy the code.');
         }
-        if (next) return showSnackbar('Next code copied');
+        if (next) return showSnackbar('Next code copied.');
         const card = els.accts.querySelector(`.acct[data-i="${i}"]`);
         if (card) {
           card.classList.add('is-copied');
@@ -2414,7 +2423,7 @@
         const acc = prefs.accounts[i];
         if (!acc) return;
         const next = prefs.accounts.filter((_, j) => j !== i);
-        commitAccounts(next, `Deleted ${splitName(acc.name).issuer}`);
+        commitAccounts(next, `${splitName(acc.name).issuer} deleted.`);
       }
 
       function openEditor(index = -1) {
@@ -2485,7 +2494,7 @@
         if (editingIndex >= 0) next[editingIndex] = account;
         else next.push(account);
         closeDialog(els.editor);
-        commitAccounts(next, editingIndex >= 0 ? 'Account updated' : 'Account added');
+        commitAccounts(next, editingIndex >= 0 ? 'Account updated.' : 'Account added.');
       }
 
       async function detectQrSupport() {
@@ -2573,7 +2582,7 @@
         const notes = [skipped && `${skipped} already added`, invalid && `${invalid} unreadable`];
         const extra = notes.filter(Boolean).join(', ');
         closeDialog(els.importer);
-        commitAccounts(next, `Imported ${plural(added, 'account')}${extra ? ` (${extra})` : ''}`);
+        commitAccounts(next, `${plural(added, 'account')} imported${extra ? ` (${extra})` : ''}.`);
       }
 
       function openExport() {
@@ -2593,7 +2602,7 @@
       async function copyExport() {
         try {
           await navigator.clipboard.writeText(els.exportText.value);
-          showSnackbar(`Copied ${plural(prefs.accounts.length, 'account')}`);
+          showSnackbar(`${plural(prefs.accounts.length, 'account')} copied.`);
         } catch (err) {
           els.exportText.select();
           showError('Couldn’t copy. Select the text and copy it yourself.');
