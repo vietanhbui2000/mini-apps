@@ -18,7 +18,7 @@
     />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=arrow_outward,brightness_auto,check,check_circle,code,content_copy,dark_mode,delete,download,error,info,light_mode,more_vert,notes,person,restore_page,spellcheck,width_full,width_normal,width_wide&display=block"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=arrow_outward,brightness_auto,check,check_circle,code,content_copy,dark_mode,delete,download,error,info,light_mode,more_vert,notes,person,restart_alt,restore_page,spellcheck,width_full,width_normal,width_wide&display=block"
     />
 
     <style>
@@ -804,6 +804,29 @@
         padding: 24px;
       }
 
+      .dialog.confirm {
+        max-width: 400px;
+      }
+
+      .dialog-text {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 24px 24px 0;
+        color: var(--on-surface-variant);
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0.25px;
+      }
+
+      .dialog-text .dialog-title {
+        color: var(--on-surface);
+      }
+
+      .btn-danger {
+        color: var(--error);
+      }
+
       /* --- Bottom sheets (phones) --- */
       /* Below 600px, the menu and the About dialog open as M3 modal bottom sheets, in thumb
          reach. They stay the same popover or <dialog>, so tapping outside, Esc, Back and focus
@@ -1082,12 +1105,6 @@
 
     <!-- More Menu -->
     <div class="menu" id="more-menu" popover role="menu">
-      <button class="menu-item state" type="button" role="menuitem" data-action="copy">
-        <span class="icon" aria-hidden="true">content_copy</span>Copy all
-      </button>
-      <button class="menu-item state" type="button" role="menuitem" data-action="download">
-        <span class="icon" aria-hidden="true">download</span>Download as text
-      </button>
       <button
         class="menu-item state"
         id="spellcheck-item"
@@ -1098,7 +1115,12 @@
         <span class="icon" aria-hidden="true">spellcheck</span>Spell check
         <span class="icon check" aria-hidden="true">check</span>
       </button>
-      <div class="menu-divider" role="separator"></div>
+      <button class="menu-item state" type="button" role="menuitem" data-action="copy">
+        <span class="icon" aria-hidden="true">content_copy</span>Copy all
+      </button>
+      <button class="menu-item state" type="button" role="menuitem" data-action="download">
+        <span class="icon" aria-hidden="true">download</span>Download as text
+      </button>
       <button class="menu-item state danger" type="button" role="menuitem" data-action="clear">
         <span class="icon" aria-hidden="true">delete</span>Clear page
       </button>
@@ -1117,10 +1139,25 @@
         <span class="icon" id="theme-icon" aria-hidden="true">brightness_auto</span>Theme
         <span class="menu-trail" id="theme-name">Auto</span>
       </button>
+      <button class="menu-item state danger" id="reset-btn" type="button" role="menuitem">
+        <span class="icon" aria-hidden="true">restart_alt</span>Reset app data
+      </button>
+      <div class="menu-divider" role="separator"></div>
       <button class="menu-item state" type="button" role="menuitem" data-action="about">
         <span class="icon" aria-hidden="true">info</span>About
       </button>
     </div>
+
+    <dialog class="dialog confirm" id="reset" aria-labelledby="reset-title">
+      <div class="dialog-text">
+        <h2 class="dialog-title" id="reset-title">Reset app data?</h2>
+        <p>This deletes your text and settings. You can’t undo it.</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-text state" type="button" data-close>Cancel</button>
+        <button class="btn btn-text btn-danger state" id="reset-confirm" type="button">Reset</button>
+      </div>
+    </dialog>
 
     <dialog class="dialog bottom-sheet" id="about" aria-labelledby="about-title">
       <div class="about-head">
@@ -1201,6 +1238,9 @@
         statusText: document.getElementById('status-text'),
         widthBtn: document.getElementById('width-btn'),
         widthIcon: document.getElementById('width-icon'),
+        resetBtn: document.getElementById('reset-btn'),
+        reset: document.getElementById('reset'),
+        resetConfirm: document.getElementById('reset-confirm'),
         themeBtn: document.getElementById('theme-btn'),
         themeIcon: document.getElementById('theme-icon'),
         themeName: document.getElementById('theme-name'),
@@ -1273,6 +1313,11 @@
           applyWidth();
         });
         els.themeBtn.addEventListener('click', cycleTheme);
+        els.resetBtn.addEventListener('click', () => {
+          els.moreMenu.hidePopover();
+          openDialog(els.reset);
+        });
+        els.resetConfirm.addEventListener('click', resetApp);
         els.moreBtn.addEventListener('click', () => toggleMenu(els.moreMenu, els.moreBtn));
 
         els.moreMenu.addEventListener('keydown', handleMenuKeydown);
@@ -1288,11 +1333,13 @@
           else if (action === 'about') openDialog(els.about);
         });
 
-        els.about.addEventListener('close', () => onDialogClosed(els.about));
-        bindBackdropClose(els.about);
-        els.about.addEventListener('click', (e) => {
-          if (e.target.closest('[data-close]')) closeDialog(els.about);
-        });
+        for (const dialog of [els.reset, els.about]) {
+          dialog.addEventListener('close', () => onDialogClosed(dialog));
+          bindBackdropClose(dialog);
+          dialog.addEventListener('click', (e) => {
+            if (e.target.closest('[data-close]')) closeDialog(dialog);
+          });
+        }
         window.addEventListener('popstate', () => {
           if (ignorePopstate) return ignorePopstate--;
           const top = dialogStack.at(-1);
@@ -1445,6 +1492,23 @@
         prefs.spellcheck = !prefs.spellcheck;
         savePrefs();
         applySpellcheck();
+      }
+
+      // Reset ---------------------------------------------------------------------------
+
+      // Deletes everything the app keeps on this device, and starts it again. Closing the dialog
+      // goes back in history, so the page loads again only once that's done.
+      function resetApp() {
+        clearTimeout(saveTimer); // a late save would bring the text back
+        saveTimer = 0;
+        try {
+          for (const key of [STORE_KEY, LEGACY_KEY, CLEARED_KEY]) localStorage.removeItem(key);
+        } catch (err) {
+          return showError('Couldn’t reset the app.');
+        }
+        const restart = () => location.replace(location.pathname);
+        window.addEventListener('popstate', restart, { once: true });
+        closeDialog(els.reset);
       }
 
       // Theme ----------------------------------------------------------------------------
