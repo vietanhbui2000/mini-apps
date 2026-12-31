@@ -21,7 +21,7 @@
     />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=arrow_outward,brightness_auto,check,close,code,colorize,content_copy,dark_mode,edit,help,info,light_mode,link,location_on,more_vert,person,search&display=block"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=arrow_outward,brightness_auto,check,close,code,colorize,content_copy,dark_mode,edit,help,info,light_mode,link,location_on,more_vert,partly_cloudy_day,person,restart_alt,search&display=block"
     />
 
     <style>
@@ -1274,6 +1274,14 @@
         padding: 24px;
       }
 
+      .dialog.confirm {
+        max-width: 400px;
+      }
+
+      .btn-danger {
+        color: var(--error);
+      }
+
       /* Outlined text field with floating label */
       .field {
         position: relative;
@@ -2433,10 +2441,25 @@
         <span class="icon" id="theme-icon" aria-hidden="true">brightness_auto</span>Theme
         <span class="menu-trail" id="theme-name">Auto</span>
       </button>
+      <button class="menu-item state danger" id="reset-btn" type="button" role="menuitem">
+        <span class="icon" aria-hidden="true">restart_alt</span>Reset app data
+      </button>
+      <div class="menu-divider" role="separator"></div>
       <button class="menu-item state" type="button" role="menuitem" data-action="about">
         <span class="icon" aria-hidden="true">info</span>About
       </button>
     </div>
+
+    <dialog class="dialog confirm" id="reset" aria-labelledby="reset-title">
+      <div class="dialog-head">
+        <h2 class="dialog-title" id="reset-title">Reset app data?</h2>
+        <p class="dialog-text">This deletes your settings. You can’t undo it. Widgets you’ve already embedded keep working.</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-text state" type="button" data-close>Cancel</button>
+        <button class="btn btn-text btn-danger state" id="reset-confirm" type="button">Reset</button>
+      </div>
+    </dialog>
 
     <dialog class="dialog bottom-sheet" id="about" aria-labelledby="about-title">
       <div class="about-head">
@@ -2459,6 +2482,16 @@
         >
           <span class="icon" aria-hidden="true">code</span>
           <span class="about-text"><small>Source code</small>GitHub</span>
+          <span class="icon trail" aria-hidden="true">arrow_outward</span>
+        </a>
+        <a
+          class="about-row state"
+          href="https://open-meteo.com/"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="icon" aria-hidden="true">partly_cloudy_day</span>
+          <span class="about-text"><small>Weather data</small>Open-Meteo</span>
           <span class="icon trail" aria-hidden="true">arrow_outward</span>
         </a>
       </div>
@@ -2594,6 +2627,9 @@
       // --- DOM Elements ---
       const els = {
         appbar: document.getElementById('appbar'),
+        resetBtn: document.getElementById('reset-btn'),
+        reset: document.getElementById('reset'),
+        resetConfirm: document.getElementById('reset-confirm'),
         themeBtn: document.getElementById('theme-btn'),
         themeIcon: document.getElementById('theme-icon'),
         themeName: document.getElementById('theme-name'),
@@ -2665,6 +2701,11 @@
           { passive: true },
         );
         els.themeBtn.addEventListener('click', cycleTheme);
+        els.resetBtn.addEventListener('click', () => {
+          els.moreMenu.hidePopover();
+          openDialog(els.reset);
+        });
+        els.resetConfirm.addEventListener('click', resetApp);
         els.helpBtn.addEventListener('click', () => openDialog(els.help));
         els.moreBtn.addEventListener('click', () => toggleMenu(els.moreMenu, els.moreBtn));
         els.moreMenu.addEventListener('keydown', handleMenuKeydown);
@@ -2735,13 +2776,14 @@
         });
         new ResizeObserver(layoutPreview).observe(els.stage);
 
-        for (const dialog of [els.editor, els.help, els.openLink, els.about]) {
+        for (const dialog of [els.editor, els.help, els.openLink, els.reset, els.about]) {
           dialog.addEventListener('close', () => onDialogClosed(dialog));
           dialog.addEventListener('click', (e) => {
             if (e.target.closest('[data-close]')) closeDialog(dialog);
           });
         }
         bindBackdropClose(els.help);
+        bindBackdropClose(els.reset);
         bindBackdropClose(els.about);
         bindBackdropClose(els.openLink);
         window.addEventListener('popstate', () => {
@@ -3168,6 +3210,21 @@
         } catch (err) {
           showError('Couldn’t copy. Select the text in Embed and copy it.');
         }
+      }
+
+      // Reset ---------------------------------------------------------------------------
+
+      // Deletes everything the app keeps on this device, and starts it again. Closing the dialog
+      // goes back in history, so the page loads again only once that's done.
+      function resetApp() {
+        try {
+          localStorage.removeItem(STORE_KEY);
+        } catch (err) {
+          return showError('Couldn’t reset the app.');
+        }
+        const restart = () => location.replace(location.pathname);
+        window.addEventListener('popstate', restart, { once: true });
+        closeDialog(els.reset);
       }
 
       // Theme ------------------------------------------------------------------------------
