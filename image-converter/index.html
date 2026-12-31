@@ -21,7 +21,7 @@
     />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,add_photo_alternate,arrow_outward,brightness_auto,close,code,compare,dark_mode,delete,delete_sweep,download,error,info,light_mode,more_vert,open_in_full,person&display=block"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,add_photo_alternate,arrow_outward,brightness_auto,close,code,compare,dark_mode,delete,delete_sweep,download,error,info,light_mode,more_vert,open_in_full,person,restart_alt&display=block"
     />
 
     <style>
@@ -1579,6 +1579,29 @@
         padding: 24px;
       }
 
+      .dialog.confirm {
+        max-width: 400px;
+      }
+
+      .dialog-text {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 24px 24px 0;
+        color: var(--on-surface-variant);
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0.25px;
+      }
+
+      .dialog-text .dialog-title {
+        color: var(--on-surface);
+      }
+
+      .btn-danger {
+        color: var(--error);
+      }
+
       /* Menu */
       .menu {
         position: fixed;
@@ -1639,6 +1662,11 @@
       .menu-item .icon {
         color: var(--on-surface-variant);
         font-size: 20px;
+      }
+
+      .menu-item.danger,
+      .menu-item.danger .icon {
+        color: var(--error);
       }
 
       /* Trailing supporting text, such as the current value of a setting. */
@@ -2114,15 +2142,19 @@
       <button class="menu-item state" id="clear-btn" type="button" role="menuitem">
         <span class="icon" aria-hidden="true">delete_sweep</span>Clear
       </button>
-      <button class="menu-item state" id="delete-encoders-btn" type="button" role="menuitem">
-        <span class="icon" aria-hidden="true">delete</span>Delete encoders
-        <span class="menu-trail" id="encoders-size"></span>
-      </button>
       <div class="menu-divider" role="separator"></div>
       <button class="menu-item state" id="theme-btn" type="button" role="menuitem">
         <span class="icon" id="theme-icon" aria-hidden="true">brightness_auto</span>Theme
         <span class="menu-trail" id="theme-name">Auto</span>
       </button>
+      <button class="menu-item state" id="delete-encoders-btn" type="button" role="menuitem">
+        <span class="icon" aria-hidden="true">delete</span>Delete encoders
+        <span class="menu-trail" id="encoders-size"></span>
+      </button>
+      <button class="menu-item state danger" id="reset-btn" type="button" role="menuitem">
+        <span class="icon" aria-hidden="true">restart_alt</span>Reset app data
+      </button>
+      <div class="menu-divider" role="separator"></div>
       <button class="menu-item state" type="button" role="menuitem" data-action="about">
         <span class="icon" aria-hidden="true">info</span>About
       </button>
@@ -2154,6 +2186,17 @@
           <span class="icon" aria-hidden="true">download</span
           ><span data-format-label>Download JPEG</span>
         </button>
+      </div>
+    </dialog>
+
+    <dialog class="dialog confirm" id="reset" aria-labelledby="reset-title">
+      <div class="dialog-text">
+        <h2 class="dialog-title" id="reset-title">Reset app data?</h2>
+        <p>This deletes your settings, the downloaded encoders and the images here. You can’t undo it.</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-text state" type="button" data-close>Cancel</button>
+        <button class="btn btn-text btn-danger state" id="reset-confirm" type="button">Reset</button>
       </div>
     </dialog>
 
@@ -2496,6 +2539,9 @@
       // --- DOM Elements ---
       const els = {
         appbar: document.getElementById('appbar'),
+        resetBtn: document.getElementById('reset-btn'),
+        reset: document.getElementById('reset'),
+        resetConfirm: document.getElementById('reset-confirm'),
         themeBtn: document.getElementById('theme-btn'),
         themeIcon: document.getElementById('theme-icon'),
         themeName: document.getElementById('theme-name'),
@@ -2575,6 +2621,11 @@
           { passive: true },
         );
         els.themeBtn.addEventListener('click', cycleTheme);
+        els.resetBtn.addEventListener('click', () => {
+          els.moreMenu.hidePopover();
+          openDialog(els.reset);
+        });
+        els.resetConfirm.addEventListener('click', resetApp);
         els.moreBtn.addEventListener('click', () => {
           renderEncoders();
           toggleMenu(els.moreMenu, els.moreBtn);
@@ -2636,8 +2687,9 @@
         });
 
         // Dialogs
+        bindBackdropClose(els.reset);
         bindBackdropClose(els.about);
-        for (const dialog of [els.about, els.viewer]) {
+        for (const dialog of [els.reset, els.about, els.viewer]) {
           dialog.addEventListener('close', () => onDialogClosed(dialog));
           dialog.addEventListener('click', (e) => {
             if (e.target.closest('[data-close]')) closeDialog(dialog);
@@ -3215,6 +3267,23 @@
         showSnackbar(
           `Encoders deleted (${formatSize(size)}). They download again when needed.`,
         );
+      }
+
+      // Reset ---------------------------------------------------------------------------
+
+      // Deletes everything the app keeps on this device, and starts it again. Closing the dialog
+      // goes back in history, so the page loads again only once that's done.
+      async function resetApp() {
+        stopWorker();
+        try {
+          await self.caches?.delete(CODEC_CACHE);
+          localStorage.removeItem(STORE_KEY);
+        } catch (err) {
+          return showError('Couldn’t reset the app.');
+        }
+        const restart = () => location.replace(location.pathname);
+        window.addEventListener('popstate', restart, { once: true });
+        closeDialog(els.reset);
       }
 
       // Theme ---------------------------------------------------------------------------
