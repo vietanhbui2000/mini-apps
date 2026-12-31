@@ -1221,10 +1221,13 @@
 
       // --- State Management ---
       let prefs = loadPrefs();
+      let lastStored = storedText(); // what this tab last read or saved, to notice other tabs
+      let askedToKeep = false;
       let saveTimer = 0;
       let writingTimer = 0;
       let savedTimer = 0;
       let snackbarTimer = 0;
+      let snackbarFrame = 0;
       let saveState = 'idle'; // idle | typing | saved | error
       let countCache = { mode: '', text: '', value: 0 };
       let ignorePopstate = 0;
@@ -1271,6 +1274,12 @@
       function bindEvents() {
         bindSheet(els.moreMenu, () => els.moreMenu.hidePopover());
         bindSheet(els.about, () => closeDialog(els.about));
+        // Another tab saved: take its version over before this one saves again. A sleeping tab
+        // can miss the event, so coming back checks too.
+        window.addEventListener('storage', syncPrefs);
+        window.addEventListener('pageshow', syncPrefs);
+        document.addEventListener('visibilitychange', () => document.hidden || syncPrefs());
+        document.addEventListener('pointerdown', keepStorage, { once: true });
         document.addEventListener('pointerdown', addRipple);
         DARK_QUERY.addEventListener('change', applyTheme);
 
@@ -1401,7 +1410,44 @@
       function savePrefs(content) {
         const stored = readJson(STORE_KEY);
         const kept = typeof stored?.content === 'string' ? stored.content : prefs.content;
-        return writeJson(STORE_KEY, { ...prefs, content: content ?? kept });
+        const saved = writeJson(STORE_KEY, { ...prefs, content: content ?? kept });
+        lastStored = storedText();
+        keepStorage();
+        return saved;
+      }
+
+      function storedText() {
+        try {
+          return localStorage.getItem(STORE_KEY);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      // Takes over what another tab saved. Text typed here and not saved yet is newer, so it stays.
+      function syncPrefs() {
+        const text = storedText();
+        if (text === lastStored) return;
+        lastStored = text;
+        prefs = loadPrefs();
+        const { value, selectionStart, selectionEnd } = els.editor;
+        if (!saveTimer && value !== prefs.content) {
+          els.editor.value = prefs.content;
+          els.editor.setSelectionRange(selectionStart, selectionEnd);
+          if (els.snackbarAction.onAction) hideSnackbar(); // Undo would wipe the newer text
+        }
+        applyTheme();
+        applyWidth();
+        applySpellcheck();
+        renderStatus();
+      }
+
+      // Browsers may delete a site's data when space runs low. This asks them to keep it, once there
+      // is something to lose; some ask the user.
+      function keepStorage() {
+        if (askedToKeep || !prefs.content) return;
+        askedToKeep = true;
+        navigator.storage?.persist?.().catch(() => {});
       }
 
       function saveContent() {
@@ -1687,7 +1733,9 @@
         els.snackbarAction.hidden = !actionLabel;
         els.snackbarAction.textContent = actionLabel || '';
         els.snackbarAction.onAction = onAction;
-        requestAnimationFrame(() => els.snackbar.classList.add('show'));
+        // A background tab runs this frame only when shown again, so hiding cancels it.
+        cancelAnimationFrame(snackbarFrame);
+        snackbarFrame = requestAnimationFrame(() => els.snackbar.classList.add('show'));
         clearTimeout(snackbarTimer);
         snackbarTimer = setTimeout(hideSnackbar, long ? 5000 : 3000);
       }
@@ -1698,6 +1746,7 @@
       }
 
       function hideSnackbar() {
+        cancelAnimationFrame(snackbarFrame);
         clearTimeout(snackbarTimer);
         els.snackbar.classList.remove('show');
       }
