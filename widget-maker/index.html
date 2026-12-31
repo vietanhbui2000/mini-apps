@@ -201,6 +201,16 @@
         letter-spacing: 0.5px;
         -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      /* Make UI text unselectable like a normal app, but keep inputs and copyable text selectable. */
+      input,
+      textarea,
+      code {
+        -webkit-user-select: text;
+        user-select: text;
       }
 
       button,
@@ -2698,8 +2708,8 @@
         document.addEventListener('click', (e) => {
           const target = e.target.closest('[data-action]');
           const action = target?.dataset.action;
-          if (action === 'copy-link') copyText(embedUrl(), 'Link copied');
-          else if (action === 'copy-code') copyText(embedCode(), 'Code copied');
+          if (action === 'copy-link') copyText(embedUrl(), 'Link copied.');
+          else if (action === 'copy-code') copyText(embedCode(), 'Code copied.');
           else if (action === 'search') searchPlaces();
           else if (action === 'place') pickPlace(target);
           else if (action === 'about') openDialog(els.about);
