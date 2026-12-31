@@ -200,6 +200,16 @@
         letter-spacing: 0.5px;
         -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      /* Make UI text unselectable like a normal app, but keep inputs and copyable text selectable. */
+      input,
+      textarea,
+      .transcript {
+        -webkit-user-select: text;
+        user-select: text;
       }
 
       button,
@@ -1545,8 +1555,8 @@
 
     <main class="page">
       <div class="lang-row">
-        <label for="language">Language</label>
-        <span class="select"><select id="language"></select></span>
+        <span>Language</span>
+        <span class="select"><select id="language" aria-label="Language"></select></span>
       </div>
 
       <div class="stage">
@@ -2596,7 +2606,7 @@
         worker.addEventListener('message', onWorkerMessage);
         worker.addEventListener('error', (e) => {
           console.error(e);
-          failJob('Couldn’t start speech recognition in this browser');
+          failJob('Couldn’t start speech recognition in this browser.');
         });
         return worker;
       }
@@ -2621,7 +2631,7 @@
           if (transcript.words.length) replaced = null;
           else {
             setTranscript(prefs.mode, replaced);
-            showError('No speech heard');
+            showError('No speech heard.');
           }
         } else if (data.type === 'error') {
           console.error(data.message);
@@ -2803,7 +2813,7 @@
       }
 
       function showInterrupted() {
-        showError('Recording was interrupted');
+        showError('Recording was interrupted.');
       }
 
       // Goes on with the microphone, or opens it again if it was lost, also during a pause.
@@ -2909,10 +2919,10 @@
 
       function micError(err) {
         if (err.name === 'NotAllowedError') {
-          return 'Allow the microphone in your browser’s settings to transcribe live';
+          return 'Allow the microphone in your browser’s settings to transcribe live.';
         }
-        if (err.name === 'NotFoundError') return 'No microphone found';
-        return 'Couldn’t open the microphone';
+        if (err.name === 'NotFoundError') return 'No microphone found.';
+        return 'Couldn’t open the microphone.';
       }
 
       // 0 to 1 for a 40 ms piece, from about −60 dB (a quiet room) to −15 dB (speaking up).
@@ -2936,7 +2946,7 @@
           pcm = await decodeAudio(picked);
         } catch (err) {
           console.error(err);
-          if (id === job) failJob('This browser can’t read audio from that file');
+          if (id === job) failJob('This browser can’t read audio from that file.');
           return;
         }
         if (id !== job) return;
@@ -3018,7 +3028,7 @@
           await player.play();
         } catch (err) {
           // Pausing before it starts isn't a failure.
-          if (err.name !== 'AbortError') showError('This browser can’t play the audio');
+          if (err.name !== 'AbortError') showError('This browser can’t play the audio.');
         }
       }
 
@@ -3151,9 +3161,9 @@
         try {
           await navigator.clipboard.writeText(transcriptText());
           if (done) done.textSaved = true;
-          showSnackbar('Copied');
+          showSnackbar('Transcript copied.');
         } catch (err) {
-          showError('Couldn’t copy the transcript');
+          showError('Couldn’t copy the transcript.');
         }
       }
 
@@ -3179,12 +3189,12 @@
           }
         } catch (err) {
           console.error(err);
-          return showError('Couldn’t save the recording');
+          return showError('Couldn’t save the recording.');
         }
         downloadBlob(blob, name);
         if (what !== 'audio') transcript.textSaved = true;
         if (what !== 'text') transcript.audioSaved = true;
-        showSnackbar(`Saved ${name}`);
+        showSnackbar(`${name} saved.`);
       }
 
       function clearTranscript() {
@@ -3192,7 +3202,7 @@
         const before = transcripts[mode];
         setTranscript(mode, null);
         renderAll();
-        showSnackbar('Cleared the transcript', 'Undo', () => {
+        showSnackbar('Transcript cleared.', 'Undo', () => {
           setTranscript(mode, before);
           renderAll();
         });
@@ -3218,15 +3228,15 @@
       // next transcription downloads what it needs again.
       async function deleteModels() {
         const size = await modelsSize();
-        if (phase !== 'idle') return showError('Wait for the transcription to finish');
+        if (phase !== 'idle') return showError('Wait for the transcription to finish.');
         try {
           await caches.delete(MODEL_CACHE);
         } catch (err) {
-          return showError('Couldn’t delete the models');
+          return showError('Couldn’t delete the models.');
         }
         worker?.terminate();
         worker = null;
-        showSnackbar(`Deleted the models (${formatSize(size)}). They download again when needed.`);
+        showSnackbar(`Models deleted (${formatSize(size)}). They download again when needed.`);
       }
 
       // Theme ---------------------------------------------------------------------------
