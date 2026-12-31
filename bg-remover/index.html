@@ -204,6 +204,12 @@
         user-select: none;
       }
 
+      /* Browsers turn selection back on inside dialogs. */
+      dialog {
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
       /* Make UI text unselectable like a normal app, but keep inputs selectable. */
       input,
       textarea {
@@ -2276,7 +2282,10 @@
           </button>
         </div>
       </div>
-      <p class="dialog-note">Deleted components download again when needed.</p>
+      <p class="dialog-note">
+        Components download automatically when you first use the app. Deleted ones download again
+        when needed.
+      </p>
       <div class="dialog-actions">
         <button class="btn btn-text state" type="button" data-close autofocus>Close</button>
       </div>
@@ -2582,6 +2591,10 @@
         bindSheet(els.about, () => closeDialog(els.about));
         bindSheet(els.model, () => closeDialog(els.model));
         document.addEventListener('pointerdown', addRipple);
+        // Icons and links stay put when dragged, like a normal app's. Selected text still drags.
+        document.addEventListener('dragstart', (e) => {
+          if (e.target.matches?.('img, a')) e.preventDefault();
+        });
         document.addEventListener('visibilitychange', keepAwake);
         window.addEventListener('beforeunload', (e) => {
           if (!resetting && hasUnsaved()) e.preventDefault(); // the browser asks, in its own words
@@ -2860,9 +2873,9 @@
           if (!working) phase = 'idle';
           if (data.type === 'error') {
             console.error(data.message);
-            showError('Couldn’t download the model. Check your connection and try again.');
+            showError('Couldn’t download the component. Check your connection and try again.');
           } else if (!els.model.open) {
-            showSnackbar('Model downloaded.'); // the open pop-up says so itself
+            showSnackbar('Component downloaded.'); // the open pop-up says so itself
           }
           refreshModelCached();
           renderAll();
