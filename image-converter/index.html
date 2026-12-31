@@ -200,6 +200,15 @@
         letter-spacing: 0.5px;
         -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      /* Make UI text unselectable like a normal app, but keep inputs selectable. */
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
       }
 
       button,
@@ -2817,7 +2826,7 @@
         // The worker itself failed to start. Retry starts a new one.
         worker.addEventListener('error', (e) => {
           console.error(e);
-          stallQueue('Couldn’t start the encoder in this browser');
+          stallQueue('Couldn’t start the encoder in this browser.');
         });
         return worker;
       }
@@ -2849,7 +2858,7 @@
         const valid = files.filter(isValidImageFile);
         const skipped = files.length - valid.length;
         if (!valid.length) {
-          if (skipped) showError('Choose image files');
+          if (skipped) showError('Choose image files.');
           return;
         }
         const added = valid.map((file) => {
@@ -2870,8 +2879,8 @@
           return entry;
         });
         images.push(...added);
-        if (skipped === 1) showError('Skipped 1 file that isn’t an image');
-        else if (skipped) showError(`Skipped ${skipped} files that aren’t images`);
+        if (skipped === 1) showError('Skipped 1 file that isn’t an image.');
+        else if (skipped) showError(`Skipped ${skipped} files that aren’t images.`);
         stalled = false;
         following = true;
         // While the encoder works on earlier images, the preview stays where it is.
@@ -2945,10 +2954,10 @@
       function failImage(entry, unreadable) {
         entry.status = 'failed';
         entry.unreadable = unreadable;
-        if (!unreadable) entry.error = 'Couldn’t convert this image';
+        if (!unreadable) entry.error = 'Couldn’t convert this image.';
         else if (isHeic(entry.file))
           entry.error = 'This browser can’t open HEIC images. Try Safari.';
-        else entry.error = 'This browser can’t open this image';
+        else entry.error = 'This browser can’t open this image.';
         working = null;
         if (entry === current) showError(entry.error);
         processNext();
@@ -3039,7 +3048,7 @@
         select(null);
         processNext();
         // Undo puts them back in front of any added since.
-        showSnackbar(`Cleared ${plural(before.length, 'image')}`, 'Undo', () => {
+        showSnackbar(`${plural(before.length, 'image')} cleared.`, 'Undo', () => {
           for (const e of before) if (e.status === 'working') e.status = 'waiting';
           images = [...before, ...images];
           cleared = [];
@@ -3155,17 +3164,17 @@
           if (prefs.saveAs === 'zip') {
             const files = done.map((e) => ({ name: names.get(e), blob: e.output.blob }));
             downloadBlob(await makeZip(files), 'converted-images.zip');
-            showSnackbar(`Saved ${plural(done.length, 'image')} in converted-images.zip`);
+            showSnackbar(`${plural(done.length, 'image')} saved in converted-images.zip.`);
           } else {
             for (const e of done) {
               downloadBlob(e.output.blob, names.get(e));
               await sleep(DOWNLOAD_GAP_MS);
             }
-            showSnackbar(`Saved ${plural(done.length, 'image')}`);
+            showSnackbar(`${plural(done.length, 'image')} saved.`);
           }
         } catch (err) {
           console.error(err);
-          showError('Couldn’t save the images');
+          showError('Couldn’t save the images.');
         }
       }
 
@@ -3174,7 +3183,7 @@
         if (entry?.status !== 'done') return;
         const name = `${baseName(entry.name)}.${entry.output.ext}`;
         downloadBlob(entry.output.blob, name);
-        showSnackbar(`Saved ${name}`);
+        showSnackbar(`${name} saved.`);
       }
 
       // Encoders ------------------------------------------------------------------------
@@ -3195,16 +3204,16 @@
       // The worker holds the encoders in memory too, so it stops with them; the next image
       // downloads what it needs again. There's no Undo: a download brings them back.
       async function deleteEncoders() {
-        if (working) return showError('Wait for the images to finish');
+        if (working) return showError('Wait for the images to finish.');
         const size = await encodersSize();
         try {
           await caches.delete(CODEC_CACHE);
         } catch (err) {
-          return showError('Couldn’t delete the encoders');
+          return showError('Couldn’t delete the encoders.');
         }
         stopWorker();
         showSnackbar(
-          `Deleted the encoders (${formatSize(size)}). They download again when needed.`,
+          `Encoders deleted (${formatSize(size)}). They download again when needed.`,
         );
       }
 
