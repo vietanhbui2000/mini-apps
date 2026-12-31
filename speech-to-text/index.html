@@ -1704,8 +1704,10 @@
     <input type="file" id="file-input" accept="audio/*,video/*" hidden />
     <div id="probe" hidden></div>
 
-    <!-- Microphone audio to 16 kHz mono, in 40 ms pieces. Each output sample averages the input
-         it covers, which works at any device rate and softens the pitches 16 kHz can't hold.
+    <!-- Microphone audio to 16 kHz mono, in 40 ms pieces. Each comes with the time it was heard:
+         a frozen page gets them late, but a jump in these times means audio was lost. Each output
+         sample averages the input it covers, which works at any device rate and softens the
+         pitches 16 kHz can't hold.
          (An AudioContext set to 16 kHz can't take a microphone in Firefox.) -->
     <script type="text/js-worklet" id="worklet-src">
       registerProcessor(
@@ -1739,7 +1741,7 @@
           emit(value) {
             this.out[this.filled++] = value;
             if (this.filled < this.out.length) return;
-            this.port.postMessage(this.out, [this.out.buffer]);
+            this.port.postMessage({ pcm: this.out, at: Date.now() }, [this.out.buffer]);
             this.out = new Float32Array(640);
             this.filled = 0;
           }
@@ -2152,6 +2154,8 @@
       const MODEL_CACHE = 'speech-to-text-models'; // the worker's engine and models
       const RATE = 16000; // samples per second the engine hears
       const PAUSE_GAP = 1; // seconds of silence a pause leaves in the recording
+      const LOST_SECONDS = 1; // a gap this long in the microphone's audio is an interruption
+      const WAKE_SECONDS = 2; // how long the microphone gets to be heard again after a break
       // With timestamps, a line ends with the first sentence that ends this many seconds in, or
       // that a pause this long follows.
       const LINE_SECONDS = 8;
@@ -2270,6 +2274,7 @@
       const THEME_ICONS = { auto: 'brightness_auto', light: 'light_mode', dark: 'dark_mode' };
       const THEME_NAMES = { auto: 'Auto', light: 'Light', dark: 'Dark' };
       const DARK_QUERY = matchMedia('(prefers-color-scheme: dark)');
+      const TOUCH_QUERY = matchMedia('(pointer: coarse)'); // phones and tablets
       const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)');
 
       // --- State Management ---
@@ -2286,7 +2291,14 @@
       let loading = null; // { lang, loaded, total } while the worker downloads or loads files
       let progress = 0; // share of the file transcribed
       let language = null; // what the current or last job is transcribed in, by mode below
-      let mic = null; // { stream, context, chunks (16-bit audio so far) } until stopped
+      // Until stopped: { stream, context, chunks (16-bit audio so far), heardAt (when its last
+      // piece was heard, 0 after a pause), blank (seconds of pure zeros while the page was
+      // hidden), interrupted (paused by losing the microphone), reopening }.
+      let mic = null;
+      let hiddenAt = Infinity; // when the page was last hidden, and shown again after that
+      let shownAt = Infinity;
+      let wakeTimer = 0;
+      let warned = false; // about leaving the page while recording, once per visit
       let wakeLock = null; // keeps the screen on during a job
       let level = 0; // how loud the microphone is, 0 to 1, for the wave
       let waveFrame = 0;
@@ -2493,7 +2505,7 @@
           }
         });
 
-        document.addEventListener('visibilitychange', keepAwake);
+        document.addEventListener('visibilitychange', onVisibilityChange);
         window.addEventListener('beforeunload', (e) => {
           if (hasUnsaved()) e.preventDefault(); // the browser asks, in its own words
         });
@@ -2681,25 +2693,45 @@
         startTranscript('live');
         renderAll();
         try {
-          const opened = await openMic((pcm) => {
-            if (phase !== 'listening') return;
-            level = Math.max(loudness(pcm), level * 0.85); // jumps up, falls back slowly
-            hear(pcm);
-          });
+          const opened = await openMic(takeAudio, interrupt);
           if (id !== job) return releaseMic(opened); // canceled at the permission prompt
-          mic = opened;
+          mic = {
+            ...opened,
+            chunks: [],
+            heardAt: 0,
+            blank: 0,
+            interrupted: false,
+            reopening: false,
+          };
         } catch (err) {
           console.error(err);
           if (id === job) failJob(micError(err));
           return;
         }
-        // Unplugged, or taken back in the browser's settings.
-        mic.stream.getAudioTracks()[0].addEventListener('ended', stopListening);
         phase = 'listening';
         const lang = prefs.language === 'auto' ? null : prefs.language;
         getWorker().postMessage({ type: 'live', lang, packs: PACKS });
         renderAll();
         keepAwake();
+        if (TOUCH_QUERY.matches && !warned) {
+          warned = true;
+          const message =
+            'Keep this page open. Switching apps or locking your device may interrupt recording.';
+          showSnackbar(message, '', null, true);
+        }
+      }
+
+      // A piece from the microphone, unless audio went missing before it. Some phones keep a
+      // hidden page's microphone going but send pure zeros, which a working one hardly ever does.
+      function takeAudio({ pcm, at }) {
+        if (phase !== 'listening') return;
+        const lost = mic.heardAt && at - mic.heardAt > LOST_SECONDS * 1000;
+        const away = at >= hiddenAt && at <= shownAt;
+        mic.blank = away && pcm.every((v) => v === 0) ? mic.blank + pcm.length / RATE : 0;
+        if (lost || mic.blank >= LOST_SECONDS) return interrupt();
+        mic.heardAt = at;
+        level = Math.max(loudness(pcm), level * 0.85); // jumps up, falls back slowly
+        hear(pcm);
       }
 
       // Keeps a piece of audio for playback and hands it to the recognizer.
@@ -2726,28 +2758,101 @@
         wakeLock = null;
       }
 
-      // Pausing keeps the microphone open but takes nothing from it, so resuming is instant and
-      // asks no permission. The short silence it leaves lets the engine finish the words before
-      // it, instead of running them into the next ones.
-      function togglePause() {
-        if (!isRecording()) return;
-        const pausing = phase === 'listening';
-        mic.stream.getAudioTracks().forEach((track) => (track.enabled = !pausing));
-        if (pausing) {
-          phase = 'paused';
-          level = 0;
-          mic.context.suspend();
-          hear(new Float32Array(PAUSE_GAP * RATE));
-        } else {
-          phase = 'listening';
-          mic.context.resume();
+      function onVisibilityChange() {
+        keepAwake();
+        if (document.hidden) {
+          hiddenAt = Date.now();
+          shownAt = Infinity;
+          return;
         }
+        shownAt = Date.now();
+        if (mic?.interrupted) showInterrupted();
+        else expectAudio();
+      }
+
+      // Pausing keeps the microphone open but takes nothing from it, so resuming is instant and
+      // asks no permission.
+      function togglePause() {
+        if (phase === 'paused') return resumeListening();
+        if (phase !== 'listening') return;
+        mic.stream.getAudioTracks().forEach((track) => (track.enabled = false));
+        mic.context.suspend();
+        pauseListening();
+      }
+
+      // The short silence it leaves lets the engine finish the words before it, instead of
+      // running them into the next ones.
+      function pauseListening() {
+        clearTimeout(wakeTimer);
+        phase = 'paused';
+        level = 0;
+        hear(new Float32Array(PAUSE_GAP * RATE));
         keepAwake();
         renderAll();
       }
 
+      // The microphone was lost: the page went to the background, a call came in, or it was
+      // unplugged. Pauses, so going on is up to you, and lets go of the microphone, since one
+      // that was cut off may stay silent.
+      function interrupt() {
+        if (phase !== 'listening') return;
+        releaseMic(mic);
+        Object.assign(mic, { stream: null, context: null, interrupted: true });
+        pauseListening();
+        if (!document.hidden) showInterrupted(); // or when you're back
+      }
+
+      function showInterrupted() {
+        showError('Recording was interrupted');
+      }
+
+      // Goes on with the microphone, or opens it again if it was lost, also during a pause.
+      async function resumeListening() {
+        const current = mic;
+        if (current.reopening) return;
+        const track = current.stream?.getAudioTracks()[0];
+        if (track?.readyState === 'live' && !track.muted) {
+          track.enabled = true;
+          current.context.resume();
+        } else {
+          if (current.stream) releaseMic(current);
+          Object.assign(current, { stream: null, context: null, reopening: true });
+          hideSnackbar();
+          renderAll();
+          try {
+            const opened = await openMic(takeAudio, interrupt);
+            if (mic !== current) return releaseMic(opened); // stopped at the permission prompt
+            Object.assign(current, opened);
+          } catch (err) {
+            console.error(err);
+            if (mic === current) showError(micError(err));
+            return;
+          } finally {
+            current.reopening = false;
+            renderAll();
+          }
+        }
+        Object.assign(current, { heardAt: 0, blank: 0, interrupted: false });
+        phase = 'listening';
+        keepAwake();
+        renderAll();
+        expectAudio();
+      }
+
+      // A microphone can stay silent after a break without any event to tell.
+      function expectAudio() {
+        if (phase !== 'listening') return;
+        const since = Date.now();
+        clearTimeout(wakeTimer);
+        wakeTimer = setTimeout(() => {
+          if (phase === 'listening' && !document.hidden && mic.heardAt < since) interrupt();
+        }, WAKE_SECONDS * 1000);
+      }
+
       function stopListening() {
         if (!isRecording()) return;
+        clearTimeout(wakeTimer);
+        hideSnackbar(); // it may still say it was interrupted
         phase = 'finishing';
         closeMic();
         worker.postMessage({ type: 'stop' });
@@ -2755,8 +2860,9 @@
       }
 
       // The microphone without the browser's call processing: the models learned from plain
-      // recordings, and noise suppression cuts into quiet speech.
-      async function openMic(onAudio) {
+      // recordings, and noise suppression cuts into quiet speech. `onLost` is called when it's
+      // unplugged, blocked, or taken away by the system.
+      async function openMic(onAudio, onLost) {
         const context = new AudioContext(); // here, while the click still counts for Safari
         let stream = null;
         try {
@@ -2770,7 +2876,13 @@
           node.port.onmessage = ({ data }) => onAudio(data);
           context.createMediaStreamSource(stream).connect(node);
           await context.resume();
-          return { stream, context, chunks: [] };
+          const [track] = stream.getAudioTracks();
+          track.addEventListener('ended', onLost);
+          track.addEventListener('mute', onLost);
+          context.addEventListener('statechange', () => {
+            if (context.state === 'interrupted') onLost(); // Safari's own state
+          });
+          return { stream, context };
         } catch (err) {
           releaseMic({ stream, context });
           throw err;
@@ -2779,7 +2891,7 @@
 
       function releaseMic({ stream, context }) {
         stream?.getTracks().forEach((track) => track.stop());
-        context.close();
+        context?.close();
       }
 
       function closeMic() {
@@ -3266,6 +3378,7 @@
         els.mainLabel.textContent = label;
         const paused = phase === 'paused';
         els.pauseBtn.hidden = !isRecording();
+        els.pauseBtn.disabled = Boolean(mic?.reopening);
         els.pauseIcon.textContent = paused ? 'mic' : 'pause';
         els.pauseLabel.textContent = paused ? 'Resume' : 'Pause';
         els.timestampsBtn.setAttribute('aria-checked', prefs.timestamps);
@@ -3422,7 +3535,7 @@
           const amount = transcript.audio ? `${formatTime(transcript.at)} / ${length}` : length;
           return { job, amount, lang };
         }
-        if (phase === 'opening') {
+        if (phase === 'opening' || mic?.reopening) {
           return { job: 'Waiting for the microphone…', amount: '', lang: '' };
         }
         if (phase === 'reading')
@@ -3431,7 +3544,8 @@
         if (phase === 'transcribing') {
           return { job: 'Transcribing', amount: `${Math.round(progress * 100)}%`, lang };
         }
-        const jobs = { listening: 'Listening', paused: 'Paused', finishing: 'Finishing' };
+        const paused = mic?.interrupted ? 'Interrupted' : 'Paused';
+        const jobs = { listening: 'Listening', paused, finishing: 'Finishing' };
         return { job: jobs[phase], amount: length, lang };
       }
 
