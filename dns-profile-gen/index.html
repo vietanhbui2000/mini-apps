@@ -201,6 +201,16 @@
         letter-spacing: 0.5px;
         -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      /* Make UI text unselectable like a normal app, but keep inputs and copyable text selectable. */
+      input,
+      textarea,
+      .code {
+        -webkit-user-select: text;
+        user-select: text;
       }
 
       button,
@@ -2292,7 +2302,7 @@
         savePrefs();
         syncForm();
         render();
-        showSnackbar('Form cleared', 'Undo', () => {
+        showSnackbar('Form cleared.', 'Undo', () => {
           prefs = snapshot;
           savePrefs();
           syncForm();
@@ -2525,15 +2535,15 @@
         a.download = filename();
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        showSnackbar('Download started', 'How to install', () => openDialog(els.help));
+        showSnackbar('Download started.', 'How to install', () => openDialog(els.help));
       }
 
       async function copyProfile() {
         try {
           await navigator.clipboard.writeText(generateMobileConfig(profileData()));
-          showSnackbar('Profile copied');
+          showSnackbar('Profile copied.');
         } catch (err) {
-          showError('Couldn’t copy the profile');
+          showError('Couldn’t copy the profile.');
         }
       }
 
