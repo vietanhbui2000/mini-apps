@@ -3341,6 +3341,8 @@
 
       // --- State Management ---
       let prefs = loadPrefs();
+      let lastStored = storageGet(STORE_KEY); // what this tab last read or saved, to notice others
+      let askedToKeep = false;
       let lockedEngine = null; // { engine, prefix } after Space/Tab picks an engine
       let options = []; // search actions for the current input; options[0] is the default
       let activeOption = 0;
@@ -3350,6 +3352,7 @@
       let hoverAngle = 0; // degrees, unwrapped so the hover light never spins the long way
       let tickTimer = null;
       let snackbarTimer = null;
+      let snackbarFrame = 0;
       let lastClock = '';
       let lastLeadKey = '';
       let inputHeight = 0; // the search field's height at rest, to animate from when it changes
@@ -3586,6 +3589,12 @@
         // Ripples on every .state surface
         document.addEventListener('pointerdown', addRipple);
 
+        // Another tab saved: take its version over before this one saves again. A sleeping tab
+        // can miss the event, so coming back checks too.
+        window.addEventListener('storage', syncPrefs);
+        window.addEventListener('pageshow', syncPrefs);
+        document.addEventListener('pointerdown', keepStorage, { once: true });
+
         // Missing favicons fall back to a monogram (error events don't bubble, so capture).
         document.addEventListener(
           'error',
@@ -3599,8 +3608,9 @@
         // Theme and lifecycle
         DARK_QUERY.addEventListener('change', applyTheme);
         document.addEventListener('visibilitychange', () => {
-          if (document.hidden) els.q.blur();
-          else tick();
+          if (document.hidden) return els.q.blur();
+          syncPrefs();
+          tick();
         });
         window.addEventListener('pageshow', (e) => {
           if (e.persisted) resetSearch();
@@ -3762,6 +3772,37 @@
 
       function savePrefs() {
         writeJson(STORE_KEY, prefs);
+        lastStored = storageGet(STORE_KEY);
+        keepStorage();
+      }
+
+      // Takes over what another tab saved. An open editor stays on its item, or adds it again if
+      // the other tab removed it. An Undo from before would replace the change, so it goes.
+      function syncPrefs() {
+        const text = storageGet(STORE_KEY);
+        if (text === lastStored) return;
+        lastStored = text;
+        const item = els.editor.open && listOf(editing.kind)[editing.index]; // none when adding
+        prefs = loadPrefs();
+        if (item) {
+          const same = JSON.stringify(item);
+          const index = listOf(editing.kind).findIndex((entry) => JSON.stringify(entry) === same);
+          editing.index = index === -1 ? null : index;
+          if (index === -1) els.edDelete.hidden = true;
+        }
+        if (els.snackbarAction.onAction) hideSnackbar();
+        applyTheme();
+        applyScheme();
+        renderSwatchColors();
+        refreshAll();
+      }
+
+      // Browsers may delete a site's data when space runs low. This asks them to keep it, once there
+      // is something to lose; some ask the user.
+      function keepStorage() {
+        if (askedToKeep || !prefs.links.length) return;
+        askedToKeep = true;
+        navigator.storage?.persist?.().catch(() => {});
       }
 
       function setPref(key, value, animate = false) {
@@ -4792,7 +4833,9 @@
         els.snackbarAction.hidden = !actionLabel;
         els.snackbarAction.textContent = actionLabel || '';
         els.snackbarAction.onAction = onAction;
-        requestAnimationFrame(() => els.snackbar.classList.add('show'));
+        // A background tab runs this frame only when shown again, so hiding cancels it.
+        cancelAnimationFrame(snackbarFrame);
+        snackbarFrame = requestAnimationFrame(() => els.snackbar.classList.add('show'));
         clearTimeout(snackbarTimer);
         snackbarTimer = setTimeout(hideSnackbar, long ? 5000 : 3000);
       }
@@ -4808,6 +4851,7 @@
       }
 
       function hideSnackbar() {
+        cancelAnimationFrame(snackbarFrame);
         clearTimeout(snackbarTimer);
         els.snackbar.classList.remove('show');
       }
