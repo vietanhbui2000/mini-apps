@@ -1,0 +1,37 @@
+{
+  "id": "/mini-apps/blank-page/",
+  "name": "Blank Page",
+  "short_name": "Blank Page",
+  "description": "An infinite blank page to write down what's on your mind.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdf7ff",
+  "theme_color": "#fdf7ff",
+  "icons": [
+    {
+      "src": "blank-page_icon_any_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "blank-page_icon_maskable_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "blank-page_icon_any_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "blank-page_icon_maskable_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
