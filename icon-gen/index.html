@@ -755,9 +755,10 @@
         flex: none;
       }
 
-      /* A swatch group sits beside its label on one line, even on narrow phones. */
+      /* A swatch group sits beside its label on one line, and drops below it only when the
+         label's longest word doesn't fit. */
       .row:not(.row-stack) > .row-text:has(+ .swatches) {
-        flex-basis: 0;
+        flex-basis: min-content;
       }
 
       .row-sub {
@@ -1890,7 +1891,7 @@
               <label class="row">
                 <span class="row-text">
                   <span>Edge light</span>
-                  <span class="row-sub">Off by default — the Dock adds its own shine since macOS 27</span
+                  <span class="row-sub">Off by default. The Dock adds its own shine since macOS 27</span
                   >
                 </span>
                 <input class="switch" type="checkbox" role="switch" id="edge-light" />
