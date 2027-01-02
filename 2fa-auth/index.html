@@ -707,7 +707,7 @@
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-rows: 44px auto;
         grid-template-areas:
-          'name .'
+          'name name'
           'code next';
         align-items: center;
         column-gap: 12px;
@@ -777,6 +777,16 @@
         letter-spacing: 0.02em;
         white-space: nowrap;
         transition: color var(--spring-ms) linear;
+      }
+
+      /* 7 and 8 digits shrink to fit beside the next code: a cut-off code reads as a wrong one.
+         140px is the padding, the gap and the next code. */
+      .acct.long {
+        container-type: inline-size;
+      }
+
+      .long .code {
+        font-size: min(36px, (100cqi - 140px) / 5.7);
       }
 
       .copied {
@@ -2869,7 +2879,7 @@
           const { issuer, user } = splitName(acc.name);
           if (query && !acc.name.toLowerCase().includes(query)) return;
           html.push(`
-            <li class="acct" data-i="${i}" style="--i:${entering ? html.length : 0}">
+            <li class="acct${acc.digits > DIGITS ? ' long' : ''}" data-i="${i}" style="--i:${entering ? html.length : 0}">
               <button class="acct-main state" type="button">
                 <span class="acct-name">
                   <span class="acct-issuer">${highlight(issuer, query)}</span>
