@@ -1055,9 +1055,10 @@
         flex: none;
       }
 
-      /* A swatch group sits beside its label on one line, even on narrow phones. */
+      /* A swatch group sits beside its label on one line, and drops below it only when the
+         label's longest word doesn't fit. */
       .row:not(.row-stack) > .row-text:has(+ .swatches) {
-        flex-basis: 0;
+        flex-basis: min-content;
       }
 
       /* Supporting text, only where the name and the options don't say enough: .row-sub under
@@ -2027,8 +2028,8 @@
                 </div>
               </div>
               <div class="stage-empty" id="stage-empty">
-                <span class="icon" aria-hidden="true">add_photo_alternate</span>
-                <span>Drop images, paste them, or choose some</span>
+                <span class="icon" id="stage-empty-icon" aria-hidden="true">add_photo_alternate</span>
+                <span id="stage-empty-text">Drop images, paste them, or choose some</span>
               </div>
             </div>
             <div class="stage-tools" id="stage-tools" hidden>
@@ -2543,6 +2544,8 @@
         original: document.getElementById('original'),
         result: document.getElementById('result'),
         stageEmpty: document.getElementById('stage-empty'),
+        stageEmptyIcon: document.getElementById('stage-empty-icon'),
+        stageEmptyText: document.getElementById('stage-empty-text'),
         stageTools: document.getElementById('stage-tools'),
         stageToolBtns: document.querySelectorAll('#stage-tools button'),
         compareBtns: document.querySelectorAll('[data-action="compare"]'),
@@ -3587,7 +3590,13 @@
         const original = current?.original;
         const result = current?.result;
         const cutout = result && !(following && working);
-        els.stageEmpty.hidden = Boolean(current);
+        // An image the browser can't read has nothing to show, so the stage says so.
+        const unreadable = current?.status === 'failed' && !original && !result;
+        els.stageEmpty.hidden = Boolean(current) && !unreadable;
+        els.stageEmptyIcon.textContent = current ? 'error' : 'add_photo_alternate';
+        els.stageEmptyText.textContent = current
+          ? 'Can’t preview this image'
+          : 'Drop images, paste them, or choose some';
         // Empty, the preview is the button that chooses images; after that the Add tile is.
         els.stage.classList.toggle('filled', Boolean(current));
         if (current) {
