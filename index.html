@@ -745,16 +745,23 @@
         opacity: 0;
         transform: scale(0.9);
         transform-origin: top right;
+        /* Closing eases out in 200ms, like dialogs: a spring would keep the faded menu in the
+           top layer, catching clicks, until its bounce settled. */
         transition:
           opacity var(--effects-ms) linear,
-          transform var(--spring-fast-ms) var(--spring-fast),
-          overlay var(--spring-fast-ms) allow-discrete,
-          display var(--spring-fast-ms) allow-discrete;
+          transform 200ms var(--ease-exit),
+          overlay 200ms allow-discrete,
+          display 200ms allow-discrete;
       }
 
       .menu:popover-open {
         opacity: 1;
         transform: none;
+        transition:
+          opacity var(--effects-ms) linear,
+          transform var(--spring-fast-ms) var(--spring-fast),
+          overlay var(--spring-fast-ms) allow-discrete,
+          display var(--spring-fast-ms) allow-discrete;
       }
 
       @starting-style {
@@ -1035,10 +1042,7 @@
 
         .menu::backdrop {
           background: rgb(0 0 0 / 0);
-          transition:
-            background-color 200ms linear,
-            overlay 400ms allow-discrete,
-            display 400ms allow-discrete;
+          transition: background-color 200ms linear;
         }
 
         .menu:popover-open::backdrop {
