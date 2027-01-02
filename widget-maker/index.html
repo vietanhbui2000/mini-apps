@@ -1041,17 +1041,40 @@
         appearance: none;
       }
 
-      /* Place search results */
+      /* Place search results float over the page, hung from the field. Below the pinned preview. */
+      .place-search {
+        position: relative;
+      }
+
       .results {
+        position: absolute;
+        z-index: 1;
+        inset: calc(100% + 4px) 0 auto;
         display: flex;
         flex-direction: column;
-        gap: 2px;
-        width: 100%;
+        max-height: min(440px, 50dvh);
+        padding: 4px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-radius: var(--shape-lg);
+        background: var(--surface-container-high);
+        box-shadow: var(--elevation-2);
+      }
+
+      /* The field's own button clears it, in place of the browser's. */
+      .place-search input::-webkit-search-cancel-button {
+        display: none;
+      }
+
+      .results:empty,
+      .results[hidden] {
+        display: none;
       }
 
       .result {
         position: relative;
         display: flex;
+        flex-shrink: 0;
         align-items: center;
         gap: 12px;
         min-height: 48px;
@@ -1090,7 +1113,7 @@
       }
 
       .results-note {
-        padding: 4px 12px;
+        padding: 12px;
         color: var(--on-surface-variant);
         font-size: 14px;
         line-height: 20px;
@@ -2264,35 +2287,38 @@
             <div data-for="weather">
               <h2 class="sect-title">Weather</h2>
               <div class="group">
+                <div class="row row-stack">
+                  <div class="place-search" id="place-search">
+                    <label class="field">
+                      <input
+                        type="search"
+                        name="q"
+                        id="place-q"
+                        placeholder=" "
+                        autocomplete="off"
+                        enterkeyhint="search"
+                      />
+                      <span class="field-label">Search for a city</span>
+                      <button
+                        class="icon-btn state field-trailing"
+                        id="place-btn"
+                        type="button"
+                        data-action="search"
+                        aria-label="Search"
+                        title="Search"
+                      >
+                        <span class="icon" aria-hidden="true">search</span>
+                      </button>
+                    </label>
+                    <div class="results" id="results" hidden></div>
+                  </div>
+                </div>
                 <div class="row place">
                   <span class="icon" aria-hidden="true">location_on</span>
                   <span class="row-text">
                     <span id="place-name"></span>
                     <span class="row-sub" id="place-sub"></span>
                   </span>
-                </div>
-                <div class="row row-stack">
-                  <label class="field">
-                    <input
-                      type="search"
-                      name="q"
-                      id="place-q"
-                      placeholder=" "
-                      autocomplete="off"
-                      enterkeyhint="search"
-                    />
-                    <span class="field-label">Search for a city</span>
-                    <button
-                      class="icon-btn state field-trailing"
-                      type="button"
-                      data-action="search"
-                      aria-label="Search"
-                      title="Search"
-                    >
-                      <span class="icon" aria-hidden="true">search</span>
-                    </button>
-                  </label>
-                  <div class="results" id="results" hidden></div>
                 </div>
                 <div class="row row-stack">
                   <span class="row-text">Units</span>
@@ -2685,6 +2711,7 @@
       let tileLoading = null; // The gallery frame loading now
       let snackbarTimer = 0;
       let searchToken = 0;
+      let searchTimer = 0;
       let ignorePopstate = 0;
       const dialogStack = [];
 
@@ -2723,7 +2750,9 @@
         tzList: document.getElementById('tz-list'),
         placeName: document.getElementById('place-name'),
         placeSub: document.getElementById('place-sub'),
+        placeSearch: document.getElementById('place-search'),
         placeQuery: document.getElementById('place-q'),
+        placeBtn: document.getElementById('place-btn'),
         results: document.getElementById('results'),
         swatches: document.getElementById('swatches'),
         shapeRow: document.getElementById('shape-row'),
@@ -2810,8 +2839,18 @@
         els.placeQuery.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
+            els.results.hidden = false;
             searchPlaces();
           }
+        });
+        els.placeQuery.addEventListener('input', queueSearch);
+        els.placeQuery.addEventListener('focus', () => (els.results.hidden = false));
+        els.placeSearch.addEventListener('keydown', handleResultsKeydown);
+        els.placeSearch.addEventListener('focusout', ({ relatedTarget: to }) => {
+          if (to && !els.placeSearch.contains(to)) els.results.hidden = true;
+        });
+        document.addEventListener('pointerdown', (e) => {
+          if (!els.placeSearch.contains(e.target)) els.results.hidden = true;
         });
 
         document.addEventListener('click', (e) => {
@@ -2819,7 +2858,11 @@
           const action = target?.dataset.action;
           if (action === 'copy-link') copyText(embedUrl(), 'Link copied.');
           else if (action === 'copy-code') copyText(embedCode(), 'Code copied.');
-          else if (action === 'search') searchPlaces();
+          else if (action === 'search') els.placeQuery.focus();
+          else if (action === 'clear-search') {
+            clearSearch();
+            els.placeQuery.focus();
+          }
           else if (action === 'place') pickPlace(target);
           else if (action === 'about') openDialog(els.about);
         });
@@ -3104,8 +3147,7 @@
         draft = d;
         stageDark = null;
         els.editorTitle.textContent = title;
-        els.results.hidden = true;
-        els.placeQuery.value = '';
+        clearSearch();
         syncForm();
         if (replacing) swapDialog(replacing, els.editor);
         else openDialog(els.editor);
@@ -3214,13 +3256,24 @@
 
       // Weather places ---------------------------------------------------------------------
 
+      // Searches once typing pauses. The last results stay up until the new ones land.
+      function queueSearch() {
+        const text = els.placeQuery.value;
+        if (text.trim().length < 2) clearResults();
+        setPlaceButton(Boolean(text));
+        els.results.hidden = false;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(searchPlaces, 250);
+      }
+
       // Open-Meteo's geocoding: free, no key. Only the newest search may write results.
       async function searchPlaces() {
+        clearTimeout(searchTimer);
         const name = els.placeQuery.value.trim();
         if (name.length < 2) return;
         const token = ++searchToken;
-        els.results.hidden = false;
-        els.results.innerHTML = '<p class="results-note">Searching…</p>';
+        if (!els.results.querySelector('.result'))
+          els.results.innerHTML = '<p class="results-note">Searching…</p>';
         try {
           const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
           url.search = new URLSearchParams({ name, count: 6, language: 'en', format: 'json' });
@@ -3248,6 +3301,44 @@
         }
       }
 
+      // The field's one button: a search icon while it's empty, then clears the text.
+      function setPlaceButton(clear) {
+        const label = clear ? 'Clear search' : 'Search';
+        els.placeBtn.dataset.action = clear ? 'clear-search' : 'search';
+        els.placeBtn.title = label;
+        els.placeBtn.setAttribute('aria-label', label);
+        els.placeBtn.querySelector('.icon').textContent = clear ? 'close' : 'search';
+      }
+
+      // Drops the results, and any search still running.
+      function clearResults() {
+        clearTimeout(searchTimer);
+        searchToken++;
+        els.results.hidden = true;
+        els.results.innerHTML = '';
+      }
+
+      function clearSearch() {
+        clearResults();
+        els.placeQuery.value = '';
+        setPlaceButton(false);
+      }
+
+      // Arrow keys step through the results and back to the field; Esc puts them away and leaves
+      // the editor open.
+      function handleResultsKeydown(e) {
+        if (els.results.hidden || !els.results.innerHTML) return;
+        if (e.key === 'Escape') {
+          els.placeQuery.focus();
+          els.results.hidden = true;
+        } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          const stops = [els.placeQuery, ...els.results.querySelectorAll('button')];
+          const to = stops.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+          stops.at(to % stops.length).focus();
+        } else return;
+        e.preventDefault();
+      }
+
       // The picked place becomes your default for weather widgets too.
       function pickPlace(button) {
         const p = els.results.places?.[Number(button.dataset.i)];
@@ -3261,9 +3352,7 @@
         Object.assign(draft.weather, place);
         Object.assign(prefs.weather, place);
         savePrefs();
-        els.results.hidden = true;
-        els.results.innerHTML = '';
-        els.placeQuery.value = '';
+        clearSearch();
         syncForm();
         refresh();
         renderGallery();
