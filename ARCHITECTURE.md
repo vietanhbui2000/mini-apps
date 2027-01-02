@@ -60,7 +60,9 @@ mini-apps/
     ├── index.html             # The whole app
     ├── favicon.svg            # App icon: the shared circle badge with the app's glyph,
     │                          # in its primary-container colors, light and dark
-    ├── manifest.json          # PWA manifest (optional)
+    ├── README.md              # Short introduction: what the app is, its link and what it's built on
+    ├── manifest.json          # PWA manifest, so the app can be installed
+    ├── <app-name>_icon_….png  # Install icons drawn from favicon.svg: any and maskable, 192 and 512
     ├── widget.html            # Other pages (optional), like Widget Maker's embeddable widget
     ├── relay.js               # Server function (only in Lobby Card)
     ├── defaults.js            # Shipped defaults (optional), like the startpage's preferences and
@@ -148,6 +150,16 @@ Because all apps share one origin:
 
 - An inline `<head>` script after the stylesheet sets `data-theme` and injects the cached scheme `<style id="scheme">` (selector `:root:root` to win over the defaults) before first paint. No flash of the wrong theme.
 - Theme and color changes run inside `document.startViewTransition()` when available, so the page cross-fades or reveals instead of snapping.
+
+### Installing
+
+Every app can be installed as a PWA. The home page can't, because its scope would cover every app's folder. There is no service worker, so an installed app needs a connection to open.
+
+- **Each app has its own full-path `id`**, such as `/mini-apps/2fa-auth/`. A relative `id` resolves against the site's root, not the app's folder, so `./` would make browsers treat all the apps as one.
+- **Never change an `id`.** Browsers would treat an installed app as a different one.
+- **`start_url` and `scope` are `./`**, which keeps each app inside its own folder.
+- **Colors and icons use the light scheme.** `theme_color` and `background_color` are the app's light `surface`, and a PNG can't follow dark mode. The maskable icon fills the square and keeps the glyph inside the safe zone, a circle 80% as wide as the icon. It's also the `apple-touch-icon`.
+- **Widget Maker's `widget.html` has no manifest**, since it's only meant to be embedded.
 
 ### Embeddable pages
 
