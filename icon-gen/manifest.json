@@ -1,0 +1,37 @@
+{
+  "id": "/mini-apps/icon-gen/",
+  "name": "macOS Icon Generator",
+  "short_name": "Icon Gen",
+  "description": "Convert any image into a compliant macOS icon pack, or create custom folder icons.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8f7",
+  "theme_color": "#fff8f7",
+  "icons": [
+    {
+      "src": "icon-gen_icon_any_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-gen_icon_maskable_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-gen_icon_any_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-gen_icon_maskable_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
