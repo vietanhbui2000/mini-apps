@@ -2917,19 +2917,19 @@
         getWorker().postMessage({ id: preloadId, file: null, backend: await backendFor() });
       }
 
-      // The library's cache isn't only this app's, so just the model's own files go.
-      async function deleteModelFiles() {
+      // The library's cache isn't only this app's, so just the files of the named parts go.
+      async function deleteCached(...parts) {
         const cache = await caches.open(MODEL_CACHE);
         const keys = await cache.keys();
         await Promise.all(
-          keys.filter((r) => r.url.includes(`/${MODEL_ID}/`)).map((r) => cache.delete(r)),
+          keys.filter((r) => parts.some((p) => r.url.includes(p))).map((r) => cache.delete(r)),
         );
       }
 
       async function deleteModel() {
         if (phase !== 'idle') return showError('Wait for the images to finish.');
         try {
-          await deleteModelFiles();
+          await deleteCached(`/${MODEL_ID}/`);
         } catch (err) {
           return showError('Couldn’t delete the component.');
         }
@@ -3431,7 +3431,7 @@
         resetting = true; // no question about unsaved images
         worker?.terminate();
         try {
-          if (self.caches) await deleteModelFiles();
+          if (self.caches) await deleteCached(`/${MODEL_ID}/`, '/onnxruntime-web@');
           localStorage.removeItem(STORE_KEY);
         } catch (err) {
           resetting = false;
