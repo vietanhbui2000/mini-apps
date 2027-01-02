@@ -743,9 +743,8 @@
         opacity: 0;
       }
 
-      /* Two lines: the image and its place in the batch, then its state or result. Each cuts
-         off on its own, and only the name gives way, so a long name never hides the position
-         or the result. */
+      /* Two lines: the image and its place in the batch, then its state or result. Only the
+         name gives way, so a long one never hides the position, and a long result wraps. */
       .file-name {
         color: var(--on-surface-variant);
         font-size: 12px;
@@ -755,7 +754,6 @@
         font-variant-numeric: tabular-nums;
       }
 
-      .file-name > span,
       #file-title {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -764,6 +762,7 @@
 
       .file-name > span {
         display: block;
+        text-wrap: balance;
       }
 
       .file-name > .file-title {
