@@ -1,0 +1,37 @@
+{
+  "id": "/mini-apps/lobby-card/",
+  "name": "Lobby Card",
+  "short_name": "Lobby Card",
+  "description": "Turn your Letterboxd reviews, top 4 and year into images to share.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7fbf2",
+  "theme_color": "#f7fbf2",
+  "icons": [
+    {
+      "src": "lobby-card_icon_any_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "lobby-card_icon_maskable_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "lobby-card_icon_any_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "lobby-card_icon_maskable_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
