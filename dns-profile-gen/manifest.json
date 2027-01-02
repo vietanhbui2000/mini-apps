@@ -1,0 +1,37 @@
+{
+  "id": "/mini-apps/dns-profile-gen/",
+  "name": "DNS Profile Generator",
+  "short_name": "DNS Profile",
+  "description": "Secure DNS configuration profile generator for Apple devices.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5fafb",
+  "theme_color": "#f5fafb",
+  "icons": [
+    {
+      "src": "dns-profile-gen_icon_any_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "dns-profile-gen_icon_maskable_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "dns-profile-gen_icon_any_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "dns-profile-gen_icon_maskable_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
