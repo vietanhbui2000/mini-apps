@@ -1,0 +1,37 @@
+{
+  "id": "/mini-apps/qr-code-gen/",
+  "name": "QR Code Generator",
+  "short_name": "QR Code",
+  "description": "Simple, customizable QR Code generator.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f9faef",
+  "theme_color": "#f9faef",
+  "icons": [
+    {
+      "src": "qr-code-gen_icon_any_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "qr-code-gen_icon_maskable_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "qr-code-gen_icon_any_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "qr-code-gen_icon_maskable_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
