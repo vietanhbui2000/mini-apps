@@ -4,8 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Play any YouTube video or livestream without distraction." />
-    <title>YouTube Player</title>
+    <title>Minimal YouTube Player</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="minimal-youtube-player_icon_maskable_x192.png" />
+    <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#fff8f7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1a1110" media="(prefers-color-scheme: dark)" />
 
@@ -1635,7 +1637,7 @@
     <header class="appbar" id="appbar">
       <div class="appbar-inner">
         <div class="top">
-          <h1 class="top-title">YouTube Player</h1>
+          <h1 class="top-title">Minimal YouTube Player</h1>
           <button
             class="icon-btn state"
             id="more-btn"
@@ -1814,7 +1816,7 @@
     <dialog class="dialog bottom-sheet" id="about" aria-labelledby="about-title">
       <div class="about-head">
         <img class="about-icon" src="favicon.svg" alt="" width="64" height="64" />
-        <h2 class="dialog-title" id="about-title">YouTube Player</h2>
+        <h2 class="dialog-title" id="about-title">Minimal YouTube Player</h2>
         <p class="about-desc">Play any YouTube video or livestream without distraction.</p>
       </div>
       <div class="about-list">
@@ -1855,7 +1857,7 @@
     <script>
       // --- Constants & Config ---
       const STORE_KEY = 'minimal-youtube-player';
-      const APP_TITLE = 'YouTube Player';
+      const APP_TITLE = 'Minimal YouTube Player';
       const RECENT_LIMIT = 8;
       const THEME_CYCLE = ['auto', 'light', 'dark'];
       const THEME_ICONS = { auto: 'brightness_auto', light: 'light_mode', dark: 'dark_mode' };
