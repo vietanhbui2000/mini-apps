@@ -1,0 +1,37 @@
+{
+  "id": "/mini-apps/2fa-auth/",
+  "name": "2FA Authenticator",
+  "short_name": "2FA Auth",
+  "description": "Secure 2FA authenticator that works locally in the browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5fbf5",
+  "theme_color": "#f5fbf5",
+  "icons": [
+    {
+      "src": "2fa-auth_icon_any_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "2fa-auth_icon_maskable_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "2fa-auth_icon_any_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "2fa-auth_icon_maskable_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
