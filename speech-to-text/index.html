@@ -1922,11 +1922,17 @@
          file. It does one job at a time, a live recording or a file. The page cancels a job by
          stopping the worker. -->
     <script type="text/js-worker" id="worker-src">
-      // TinyASR's engine and models, pinned to one release so they always match each other.
+      // TinyASR's engine (v0.2.0) and models, pinned to commits so they always match each other.
+      // Downloads are kept by URL, so a model that changes gets a pin of its own in NEWER_MODELS:
+      // moving MODELS would download every unchanged model again.
       const ENGINE =
-        'https://cdn.jsdelivr.net/gh/dkaraush/tinyasr@c2e03f26442ab2e4b9e14c3919a85eede2f86d84/web/';
+        'https://cdn.jsdelivr.net/gh/dkaraush/tinyasr@1aeee83863b9fd795a8b994965d379735dfdab67/web/';
       const MODELS =
         'https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/';
+      const NEWER_MODELS = {
+        'en.tzf':
+          'https://huggingface.co/TelegramMessenger/TinyASR/resolve/c9188f4fb1fc75333a4e3141d91e841c4d7965c9/models/',
+      };
       const MODEL_CACHE = 'speech-to-text-models'; // the page lists and deletes what's in it
       const RATE = 16000;
       // Beam widths, how many readings the engine weighs: 1 keeps up with live speech on slow
@@ -2031,8 +2037,12 @@
         return blob;
       }
 
+      function modelUrl(name) {
+        return `${NEWER_MODELS[name] || MODELS}${name}.gz`;
+      }
+
       async function getModelFile(name, onProgress) {
-        const blob = await getFile(`${MODELS}${name}.gz`, onProgress);
+        const blob = await getFile(modelUrl(name), onProgress);
         const unpacked = blob.stream().pipeThrough(new DecompressionStream('gzip'));
         return new Uint8Array(await new Response(unpacked).arrayBuffer());
       }
@@ -2042,29 +2052,44 @@
         return `${ENGINE}${build}.wasm`;
       }
 
+      // The engine, and once it's here, engines from before an update are deleted.
+      async function getEngine() {
+        const current = engineUrl();
+        const blob = await getFile(current);
+        try {
+          const cache = await caches.open(MODEL_CACHE);
+          const old = (await cache.keys()).filter(
+            ({ url }) => url.endsWith('.wasm') && url !== current,
+          );
+          await Promise.all(old.map((request) => cache.delete(request)));
+        } catch (err) {
+          // Storage is blocked, so there's nothing to delete.
+        }
+        return blob;
+      }
+
       // Downloads what every language needs, and a language's model if there's a `file`.
       async function preload(file) {
         const names = ['silero_vad.onnx', 'tinypar.tpar', 'tinylid.bin', ...(file ? [file] : [])];
-        const urls = [engineUrl(), ...names.map((name) => `${MODELS}${name}.gz`)];
-        const parts = urls.map(() => ({ loaded: 0, total: 0 }));
+        const parts = names.map(() => ({ loaded: 0, total: 0 }));
         const sum = (key) => parts.reduce((all, part) => all + part[key], 0);
-        await Promise.all(
-          urls.map((url, i) =>
-            getFile(url, (loaded, total) => {
-              if (!i) return; // jsDelivr gives the engine's compressed size, so it can't count
+        await Promise.all([
+          getEngine(), // not counted: jsDelivr gives its compressed size
+          ...names.map((name, i) =>
+            getFile(modelUrl(name), (loaded, total) => {
               parts[i] = { loaded, total };
               if (!parts.at(-1).total) return; // the largest file hasn't started
               postMessage({ type: 'preloading', loaded: sum('loaded'), total: sum('total') });
             }),
           ),
-        );
+        ]);
       }
 
       async function loadEngine() {
         if (x) return;
         postMessage({ type: 'loading' });
         const [wasm, vadBytes, paragraphBytes] = await Promise.all([
-          getFile(engineUrl()).then((blob) => blob.arrayBuffer()),
+          getEngine().then((blob) => blob.arrayBuffer()),
           getModelFile('silero_vad.onnx'),
           getModelFile('tinypar.tpar'),
         ]);
@@ -2346,7 +2371,7 @@
       // --- Constants & Config ---
       const STORE_KEY = 'speech-to-text';
       const MODEL_CACHE = 'speech-to-text-models'; // the worker's engine and models
-      const SHARED_BYTES = 7.4e6; // the engine and language detector
+      const SHARED_BYTES = 7.6e6; // the engine and language detector
       const MODEL_SIZE = '30 to 40 MB'; // each language's model
       const RATE = 16000; // samples per second the engine hears
       const PAUSE_GAP = 1; // seconds of silence a pause leaves in the recording
@@ -2392,7 +2417,7 @@
         ['cs', 'Czech', 'pl-cs-sk'],
         ['da', 'Danish', 'nl-sv-no-da-is-af'],
         ['nl', 'Dutch', 'nl-sv-no-da-is-af'],
-        ['en', 'English', 'en-ru-uk'],
+        ['en', 'English', 'en'],
         ['et', 'Estonian', 'hu-fi-et'],
         ['fi', 'Finnish', 'hu-fi-et'],
         ['fr', 'French', 'fr-de'],
