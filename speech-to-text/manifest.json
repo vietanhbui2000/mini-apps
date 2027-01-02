@@ -1,0 +1,37 @@
+{
+  "id": "/mini-apps/speech-to-text/",
+  "name": "Speech to Text",
+  "short_name": "Speech to Text",
+  "description": "Transcribe speech live or from a file, in over 70 languages. Runs on your device, so audio never leaves it.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdf9ec",
+  "theme_color": "#fdf9ec",
+  "icons": [
+    {
+      "src": "speech-to-text_icon_any_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "speech-to-text_icon_maskable_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "speech-to-text_icon_any_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "speech-to-text_icon_maskable_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
