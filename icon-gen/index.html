@@ -465,9 +465,9 @@
         }
       }
 
-      /* App or folder: the first choice, so it stays in the bar. Bar height: 64 + 40 + 12. */
+      /* App or folder: the first choice, so it stays in the bar. Bar height: 64 + 48 + 12. */
       :root {
-        --appbar-h: 116px;
+        --appbar-h: 124px;
       }
 
       .mode {
@@ -1233,6 +1233,64 @@
         font-size: 18px;
       }
 
+      /* Switches what's on show, where the plain group sets a value: one pill holds the options
+         and a tonal pill slides to the selected one. --n is how many there are, --i which is on. */
+      .view-seg {
+        --n: 2;
+        --i: 0;
+        position: relative;
+        gap: 0;
+        padding: 4px;
+        border-radius: 24px;
+        background: var(--surface);
+      }
+
+      .view-seg:has(label:nth-child(3)) {
+        --n: 3;
+      }
+
+      .view-seg:has(label:nth-child(2) :checked) {
+        --i: 1;
+      }
+
+      .view-seg:has(label:nth-child(3) :checked) {
+        --i: 2;
+      }
+
+      .appbar .view-seg {
+        background: var(--surface-container);
+      }
+
+      .view-seg::before {
+        content: '';
+        position: absolute;
+        inset-block: 4px;
+        left: 4px;
+        width: calc((100% - 8px) / var(--n));
+        border-radius: 20px;
+        background: var(--secondary-container);
+        translate: calc(100% * var(--i));
+        transition: translate var(--spring-ms) var(--spring);
+      }
+
+      .view-seg label,
+      .view-seg label:has(:checked) {
+        flex-basis: 0;
+        border-radius: 20px;
+        background: none;
+        color: var(--on-surface-variant);
+      }
+
+      .view-seg label:has(:checked) {
+        color: var(--on-secondary-container);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .view-seg label:not(:has(:checked)):hover {
+          color: var(--on-surface);
+        }
+      }
+
       .seg input,
       .chips input {
         position: absolute;
@@ -1756,7 +1814,7 @@
           </button>
         </div>
         <div class="mode">
-          <div class="seg" role="radiogroup" aria-label="Icon type">
+          <div class="seg view-seg" role="radiogroup" aria-label="Icon type">
             <label
               ><input type="radio" name="mode" value="app" checked /><span
                 class="icon"
@@ -1884,7 +1942,7 @@
             <h2 class="sect-title">Artwork</h2>
             <div class="group">
               <div class="row row-stack" id="artwork-type-row">
-                <div class="seg" role="radiogroup" aria-label="Artwork type">
+                <div class="seg view-seg" role="radiogroup" aria-label="Artwork type">
                   <label
                     ><input type="radio" name="artwork" value="image" checked /><span
                       class="icon"
