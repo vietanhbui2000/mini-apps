@@ -1,0 +1,37 @@
+{
+  "id": "/mini-apps/bg-remover/",
+  "name": "Background Remover",
+  "short_name": "BG Remover",
+  "description": "Remove the background from any image. Runs on your device, so images never leave it.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f9fe",
+  "theme_color": "#f6f9fe",
+  "icons": [
+    {
+      "src": "bg-remover_icon_any_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "bg-remover_icon_maskable_x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "bg-remover_icon_any_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "bg-remover_icon_maskable_x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
