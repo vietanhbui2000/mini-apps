@@ -568,6 +568,11 @@
           grid-template-columns: minmax(0, 1fr) 380px;
         }
 
+        /* A wide card gets a wider column, or it would show far smaller than an upright one. */
+        .studio:has(.stage.wide) {
+          grid-template-columns: minmax(0, 1fr) clamp(380px, 46%, 560px);
+        }
+
         .stage-col {
           position: sticky;
           top: calc(var(--appbar-h) + 16px);
@@ -1039,6 +1044,10 @@
         gap: 16px;
       }
 
+      .ticket-fields {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
       .fields .wide {
         grid-column: 1 / -1;
       }
@@ -1461,7 +1470,7 @@
         overflow: hidden;
       }
 
-      .art[data-path='blurred'] img {
+      .art[aria-label='Blurred poster'] img {
         filter: blur(12px);
       }
 
@@ -1608,7 +1617,8 @@
       }
 
       /* --- Larger preview --- */
-      .viewer {
+      .dialog.viewer {
+        align-items: center;
         width: auto;
         max-width: none;
         max-height: none;
@@ -1619,7 +1629,7 @@
 
       .viewer img {
         display: block;
-        max-width: calc(100vw - 32px);
+        max-width: min(1280px, calc(100vw - 32px));
         max-height: calc(100dvh - 32px);
         border-radius: var(--shape-lg);
       }
@@ -2867,6 +2877,53 @@
                 <button class="btn btn-tonal state" type="button" data-action="key">Add key</button>
               </div>
             </div>
+            <!-- Only the Ticket layout prints these -->
+            <section id="ticket-panel" hidden>
+              <h2 class="sect-title">Ticket</h2>
+              <div class="group">
+                <div class="row row-stack">
+                  <div class="fields ticket-fields">
+                    <label class="field wide"
+                      ><input
+                        type="text"
+                        data-ticket="theater"
+                        maxlength="40"
+                        placeholder=" "
+                        autocomplete="off"
+                      /><span class="field-label">Theater</span></label
+                    >
+                    <label class="field"
+                      ><input
+                        type="text"
+                        data-ticket="row"
+                        maxlength="8"
+                        placeholder=" "
+                        autocomplete="off"
+                      /><span class="field-label">Row</span></label
+                    >
+                    <label class="field"
+                      ><input
+                        type="text"
+                        data-ticket="seat"
+                        maxlength="12"
+                        placeholder=" "
+                        autocomplete="off"
+                      /><span class="field-label">Seat</span></label
+                    >
+                    <label class="field"
+                      ><input
+                        type="text"
+                        data-ticket="admit"
+                        maxlength="16"
+                        placeholder=" "
+                        autocomplete="off"
+                      /><span class="field-label">Admit</span></label
+                    >
+                  </div>
+                </div>
+                <p class="row row-note">Leave a field empty to keep it off the ticket.</p>
+              </div>
+            </section>
             <h2 class="sect-title">You</h2>
             <div class="group">
               <div class="row" id="avatar-row">
@@ -3446,28 +3503,28 @@
       const LAYOUT_ART = {
         review: {
           classic: {
-            story: '0 0 36 36|4 31 13 19|20 31 12 3, 20 37 8 2, 20 43 12 2, 20 48 12 2',
+            story: '0 0 36 36|3 37 10 15|15 37 14 3, 15 42 9 2, 15 47 18 2, 15 51 13 2',
             wide: '0 0 64 22|4 11 11 17|19 11 16 3, 19 17 10 2, 19 22 38 2, 19 26 28 2',
-            portrait: '0 0 44 32|3 25 15 22|22 25 16 3, 22 31 10 2, 22 37 18 2, 22 42 14 2',
-            square: '0 0 48 28|4 20 14 21|22 20 17 3, 22 26 11 2, 22 32 22 2, 22 37 16 2',
+            portrait: '0 0 44 32|3 29 12 18|17 29 17 3, 17 35 11 2, 17 41 24 2, 17 45 17 2',
+            square: '0 0 48 28|4 21 13 19|19 21 18 3, 19 27 11 2, 19 33 25 2, 19 38 17 2',
           },
           cinema: {
-            story: '0 0 36 64|4 39 13 19|20 39 12 3, 20 45 8 2, 20 51 12 2, 20 56 12 2',
+            story: '0 0 36 64|3 39 10 15|15 39 14 3, 15 44 9 2, 15 49 18 2, 15 53 13 2',
             wide: '0 0 64 36|4 15 11 17|19 15 16 3, 19 21 10 2, 19 26 38 2, 19 30 28 2',
-            portrait: '0 0 44 55|3 25 15 22|22 25 16 3, 22 31 10 2, 22 37 18 2, 22 42 14 2',
-            square: '0 0 48 48|4 20 14 21|22 20 17 3, 22 26 11 2, 22 32 22 2, 22 37 16 2',
+            portrait: '0 0 44 55|3 29 12 18|17 29 17 3, 17 35 11 2, 17 41 24 2, 17 45 17 2',
+            square: '0 0 48 48|4 21 13 19|19 21 18 3, 19 27 11 2, 19 33 25 2, 19 38 17 2',
           },
           frame: {
             story: '0 17 36 21||5 11 9 2, 5 43 18 3, 5 49 10 2, 5 54 26 2',
-            wide: '0 4 64 22||4 1 7 2, 4 28 15 3, 4 32 10 2, 36 28 24 2, 36 32 16 2',
+            wide: '0 4 64 21||4 1 7 2, 4 28 13 3, 4 32 9 2, 22 28 28 2, 22 32 18 2',
             portrait: '0 7 44 26||4 3 9 2, 4 36 20 3, 4 42 11 2, 4 47 32 2',
             square: '0 7 48 21||4 3 9 2, 4 31 20 3, 4 37 11 2, 4 42 34 2',
           },
           ticket: {
-            story: '6 9 24 15||6 24 24 31|6 39, 30 39',
-            wide: '4 7 19 21||23 7 37 21|47 7, 47 28',
-            portrait: '5 6 34 13||5 19 34 28|5 34, 39 34',
-            square: '5 4 38 10||5 14 38 27|5 28, 43 28',
+            story: '3 10 30 17||3 27 30 23|3 36, 33 36',
+            wide: '5 8 14 17||19 8 40 17|39 8, 39 25',
+            portrait: '4 4 36 15||4 19 36 28|4 31, 40 31',
+            square: '4 3 40 10||4 13 40 27|4 24, 44 24',
           },
           minimal: {
             story: '||5 24 24 4, 5 31 16 4, 5 42 20 2',
@@ -3481,18 +3538,18 @@
             story: '|7 18 10 15, 19 18 10 15, 7 35 10 15, 19 35 10 15|10 11 16 3',
             wide: '|4 10 13 19, 18.4 10 13 19, 32.8 10 13 19, 47.2 10 13 19|22 4 20 3',
             portrait: '|10 11 11 16, 23 11 11 16, 10 29 11 16, 23 29 11 16|12 5 20 3',
-            square: '|13 10 10 15, 25 10 10 15, 13 27 10 15, 25 27 10 15|14 4 20 3',
+            square: '|19 5 12 18, 32 5 12 18, 19 25 12 18, 32 25 12 18|4 5 12 3, 4 10 8 3',
           },
           classic: {
             story: '0 0 36 32|4 42 6 9, 11.3 42 6 9, 18.6 42 6 9, 25.9 42 6 9|4 35 16 3',
-            wide: '0 0 64 18|4 15 10 15, 15.5 15 10 15, 27 15 10 15, 38.5 15 10 15|4 9 18 3',
+            wide: '0 0 64 19|17 16 10 15, 28 16 10 15, 39 16 10 15, 50 16 10 15|4 16 10 3, 4 21 7 3',
             portrait:
               '0 0 44 27|3 35 8.5 13, 12.8 35 8.5 13, 22.6 35 8.5 13, 32.4 35 8.5 13|3 29 20 3',
             square: '0 0 48 20|4 28 9 14, 14.3 28 9 14, 24.6 28 9 14, 34.9 28 9 14|4 22 22 3',
           },
           cinema: {
             story: '0 0 36 64|4 42 6 9, 11.3 42 6 9, 18.6 42 6 9, 25.9 42 6 9|4 35 16 3',
-            wide: '0 0 64 36|4 15 10 15, 15.5 15 10 15, 27 15 10 15, 38.5 15 10 15|4 9 18 3',
+            wide: '0 0 64 36|17 16 10 15, 28 16 10 15, 39 16 10 15, 50 16 10 15|4 16 10 3, 4 21 7 3',
             portrait:
               '0 0 44 55|3 35 8.5 13, 12.8 35 8.5 13, 22.6 35 8.5 13, 32.4 35 8.5 13|3 29 20 3',
             square: '0 0 48 48|4 28 9 14, 14.3 28 9 14, 24.6 28 9 14, 34.9 28 9 14|4 22 22 3',
@@ -3574,7 +3631,7 @@
         review: {
           classic: {},
           cinema: MOODS.balanced,
-          frame: { poster: false, panY: 50 },
+          frame: { poster: false },
           ticket: { poster: false, blur: 50, dark: 50 },
           minimal: { poster: false, backdrop: false },
         },
@@ -3582,7 +3639,7 @@
           grid: { backdrop: false, blur: 50, dark: 50 },
           classic: {},
           cinema: MOODS.balanced,
-          frame: { panY: 50 },
+          frame: {},
           minimal: { backdrop: false, blur: 50, dark: 60 },
         },
         wrapped: {
@@ -3621,6 +3678,7 @@
       const PIECES = {
         title: 'Title',
         poster: 'Poster',
+        ticket: 'Ticket details',
         date: 'Date',
         rating: 'Rating',
         review: 'Review',
@@ -3631,6 +3689,20 @@
         films: 'Films',
         logo: 'Letterboxd',
       };
+      // Text sizes on a review, from the largest down to the smallest that still reads. Upright ones
+      // are what a review page in Letterboxd's mobile app comes to at 1080 pixels wide. Wide cards
+      // are shown smaller, so theirs are larger, in the same proportions.
+      const TYPE = {
+        upright: { title: [54, 50, 46, 42, 38], note: [37, 35, 33, 31, 29], date: 32, stars: 38 },
+        wide: {
+          title: [68, 60, 52, 46, 40],
+          note: [46, 43, 40, 37, 34, 31, 29],
+          date: 40,
+          stars: 47,
+        },
+      };
+      // What a ticket says until the person puts in their own.
+      const TICKET = { theater: '1', row: 'F', seat: '12', admit: 'One' };
       // What the two kinds of text are on each mode's cards.
       const TEXT_LABELS = {
         review: ['Title', 'Review'],
@@ -3932,6 +4004,7 @@
         lookGroups: document.querySelectorAll('.advanced .sect-title + .group'),
         modeParts: document.querySelectorAll('[data-for]'),
         showInputs: document.querySelectorAll('[data-show]'),
+        ticketInputs: document.querySelectorAll('[data-ticket]'),
         showYear: $('show-year'),
         emptyStars: $('empty-stars'),
         tuneResets: document.querySelectorAll('[data-action="reset-tune"]'),
@@ -3975,6 +4048,7 @@
         year: $('year'),
         cards: $('cards'),
         layout: $('layout'),
+        ticketPanel: $('ticket-panel'),
         avatar: $('avatar'),
         avatarClear: $('avatar-clear'),
         films: $('films'),
@@ -4236,6 +4310,8 @@
         } else if (t.dataset.review === 'text') {
           prefs.review.text = t.value;
           prefs.review.imported = prefs.review.sample = false;
+        } else if (t.dataset.ticket) {
+          prefs.review.ticket[t.dataset.ticket] = t.value;
         } else if (t.dataset.pref && t.type === 'text') {
           prefs[t.dataset.pref] = t.dataset.pref === 'username' ? cleanUsername(t.value) : t.value;
         } else return;
@@ -4344,6 +4420,7 @@
             rewatch: false,
             date: today(),
             text: 'Went in knowing nothing. Came out looking at every staircase differently.',
+            ticket: { ...TICKET },
             imported: false, // filled in from a diary, and not edited since
           },
           top: [1, 10, 3, 6].map((i) => cleanFilm(SAMPLE_FILMS[i])),
@@ -4394,6 +4471,7 @@
           for (const k of ['sample', 'imported', 'like', 'rewatch', 'date', 'text']) {
             d.review[k] = same(s.review[k], d.review[k]);
           }
+          for (const k in TICKET) d.review.ticket[k] = same(s.review.ticket?.[k], TICKET[k]);
           d.review.rating = cleanRating(s.review.rating);
           d.review.film = cleanFilm(s.review.film);
           if (d.review.sample) d.review.date = today();
@@ -4535,14 +4613,16 @@
           date: today(),
           text: '',
           imported: false,
+          ticket: { ...TICKET },
         };
       }
 
-      // The sample's film and text make way for the person's own. A rating, like, date or rewatch
-      // they already set stays.
+      // The sample's film and text make way for the person's own. A rating, like, date, rewatch or
+      // ticket detail they already set stays.
       function ownReview() {
         const sample = defaults().review;
         const own = emptyReview();
+        own.ticket = { ...prefs.review.ticket };
         for (const k of ['rating', 'like', 'rewatch', 'date']) {
           if (prefs.review[k] !== sample[k]) own[k] = prefs.review[k];
         }
@@ -4570,8 +4650,11 @@
       // Whether the card on show has anything to empty. An imported year has only its backdrops.
       function canClear() {
         if (prefs.mode === 'review') {
-          const { film, rating, like, rewatch, text } = prefs.review;
-          return Boolean(film.title || film.poster || rating || like || rewatch || text);
+          const { film, rating, like, rewatch, text, ticket } = prefs.review;
+          const printed = Object.keys(TICKET).some((k) => ticket[k] !== TICKET[k]);
+          return Boolean(
+            film.title || film.poster || rating || like || rewatch || text || printed,
+          );
         }
         if (prefs.mode === 'top') return prefs.top.some((f) => f.title) || 'top' in prefs.scenes;
         return Object.keys(prefs.scenes).some((key) => key.startsWith(`${prefs.year} `));
@@ -4777,7 +4860,7 @@
           else if (!entry && !imported) prefs.review.film = film;
           else
             prefs.review = {
-              sample: false,
+              ...emptyReview(),
               film,
               rating: entry?.rating || 0,
               like: entry?.like || false,
@@ -5908,7 +5991,9 @@
           for (const f of films) art.set(f.backdrop, 'w1280');
         if (scene) {
           const full = mode !== 'wrapped' && ['cinema', 'frame'].includes(layout);
-          art.set(scene.poster, 'w780').set(scene.backdrop, full ? 'original' : 'w1280');
+          const alone = layout === 'frame' && !scene.backdrop;
+          art.set(scene.poster, alone ? 'original' : 'w780');
+          art.set(scene.backdrop, full ? 'original' : 'w1280');
         }
         if (mode === 'review') art.set(view.review.film.logo, 'original');
         const loaded = new Map();
@@ -5937,12 +6022,22 @@
         }
         if (!(mode === 'top' && layout === 'frame'))
           tune.backdrop &&= Boolean(scene && (c.image(scene.backdrop) || c.image(scene.poster)));
-        g.fillStyle = c.ink.bg;
-        g.fillRect(0, 0, w, h);
         g.textBaseline = 'alphabetic';
-        if (mode === 'review') drawReview(c, layout);
-        else if (mode === 'top') drawTop(c, view.top, layout);
-        else drawWrapped(c, stats, card, layout);
+        c.pictured = isPictured();
+        const paint = () => {
+          Object.assign(c, { boxes: [], cut: {}, used: { range: {}, px: {} } });
+          g.fillStyle = c.ink.bg;
+          g.fillRect(0, 0, w, h);
+          if (mode === 'review') drawReview(c, layout);
+          else if (mode === 'top') drawTop(c, view.top, layout);
+          else drawWrapped(c, stats, card, layout);
+        };
+        paint();
+        // A review that doesn't fit gets a second, tighter drawing, so the others keep their room.
+        if (c.cut.review) {
+          c.tight = true;
+          paint();
+        }
         canvas.ink = c.ink;
         canvas.boxes = c.boxes;
         canvas.used = c.used;
@@ -6035,7 +6130,8 @@
 
       // The grid of a Top 4 goes beside its heading where there's width for it.
       function autoArrange(mode, layout, size) {
-        if (mode === 'top' && layout === 'grid') return 'center';
+        // A square has room for larger posters with the heading beside them.
+        if (mode === 'top' && layout === 'grid') return size === 'square' ? 'left' : 'center';
         return mode === 'review' && ['classic', 'cinema'].includes(layout) ? 'side' : 'left';
       }
 
@@ -6044,7 +6140,7 @@
         const center = c.tune.arrange === 'center';
         const middle = center || !hasScene(c);
         const plan = stack(c, {
-          top: middle ? c.top : c.h * (c.story ? 0.27 : 0.2),
+          top: middle || c.tight ? c.top : c.h * (c.story ? 0.27 : 0.2),
           auto: (total, top, bottom) =>
             middle ? top + (bottom - top - total) / 2 : Math.min(bottom - total, c.h * 0.6),
           poster: c.wide ? 0.76 : 1,
@@ -6053,6 +6149,11 @@
         const height = center ? c.h * 0.66 : Math.min(c.h * 0.8, Math.max(c.h * 0.34, under));
         drawScene(c, 0, 0, c.w, height);
         fade(c.g, c.w, height, c.ink.bg);
+        // A long review puts its title on the still, which then has to step back.
+        if (c.tight && hasScene(c)) {
+          c.g.fillStyle = rgba(c.ink.bg, 0.6);
+          c.g.fillRect(0, 0, c.w, height);
+        }
         plan.draw();
         drawFooter(c, center ? 'center' : 'left');
       }
@@ -6096,9 +6197,10 @@
         const plan = stack(c, {
           top: c.top,
           auto: (total, top, bottom) => top + (bottom - top - total) / 2,
-          title: c.wide ? [132, 116, 100, 86, 72, 60] : [124, 108, 94, 80, 68, 56],
-          note: [54, 50, 46, 42, 38, 34, 30],
+          title: c.wide ? [108, 96, 84, 72, 60] : [96, 86, 76, 66, 56, 48],
+          note: [48, 45, 42, 38, 34, 30],
           titleRoom: 0.5,
+          meta: 1.3,
           poster: 0.72,
         });
         if (c.tune.backdrop) drawScene(c, 0, 0, c.w, c.h);
@@ -6115,14 +6217,15 @@
         const size = wide ? 27 : 30;
         const logoW = logoWidth(c, size, cw);
         const strip = !logoW ? 0 : wide ? 78 : 84;
-        const top = c.story ? c.top : !logoW ? 0 : wide ? 10 : 28;
-        const bottom = wide ? c.h - 26 : c.story ? c.foot : c.h - 52;
-        const gap = wide ? 26 : 44;
+        const top = c.story ? c.top : !logoW ? 0 : wide ? 20 : 28;
+        const bottom = wide ? c.h - 60 : c.story ? c.foot : c.h - 52;
+        const gap = wide ? 34 : 44;
         let still = Math.round(w / (wide ? 2.39 : c.story ? 1.5 : c.square ? 1.85 : 1.6));
         let room = bottom - top - strip - still - gap;
-        // Text that doesn't fit trims the still, about as far as the widest films go. Centered on
-        // a wide card, everything is in one column and needs more.
-        const least = Math.round(w / (wide ? (center ? 3.2 : 2.76) : 2.39));
+        // Text that doesn't fit trims the still, about as far as the widest films go. A wide card
+        // has little height for text, so its still gives up more.
+        const ratio = wide ? [3.8, 4.8] : [2.39, c.square ? 3.4 : 3];
+        const least = Math.round(w / ratio[c.tight ? 1 : 0]);
         const pw = c.tune.poster
           ? sized(c, 'posterSize', 220, {
               max: ((wide ? room + still - least : room) / 1.5) * 0.95,
@@ -6131,18 +6234,26 @@
         const tx = x + (pw ? pw + 36 : 0);
         const tw = cw - (pw ? pw + 36 : 0);
         const align = center ? 'center' : 'left';
-        const o = { title: wide ? [54, 48, 42, 36] : [68, 60, 52, 46, 40], note: [38, 35, 32, 29] };
+        const o = { title: [54, 48, 42, 36], note: [37, 35, 32, 29], meta: wide ? 0.85 : 1 };
         const split = wide && !center;
+        // The review starts where the title ends, so the two read as one. A long title wraps.
+        const film = c.review.film;
+        font(g, 700, (o.title[0] * c.style.titleSize) / 100, FONTS[c.style.titleFont]);
+        const long = c.image(film.logo)
+          ? tw * 0.3
+          : g.measureText(`${film.title || 'Film title'} ${film.year}`).width;
+        const mainW = Math.min(tw * (c.tight ? 0.34 : 0.46), Math.max(tw * 0.28, long));
+        const sideW = Math.min(tw * (c.tight ? 0.66 : 0.58), tw - mainW - 90);
         const text = (height) => [
           column(
             c,
             split ? ['title', 'date', 'rating'] : ['title', 'date', 'rating', 'review'],
-            split ? tw * 0.52 : tw,
+            split ? mainW : tw,
             height,
             align,
             { ...o, titleRoom: wide ? 0.6 : 0.4 },
           ),
-          split ? column(c, ['review'], tw * 0.42, height, 'left', o) : null,
+          split ? column(c, ['review'], sideW, height, 'left', o) : null,
         ];
         const need = Math.max(pw * 1.5, ...text(room + still / 2).map((t) => (t?.h || 0) + 40));
         const trimmed = Math.max(least, Math.min(still, still + room - need));
@@ -6168,12 +6279,13 @@
         const iy = sy + still + gap;
         if (pw) placePoster(c, x, iy, pw);
         main.draw(tx, iy);
-        side?.draw(x + cw - tw * 0.42, iy);
+        side?.draw(tx + mainW + 90, iy);
       }
 
-      // A cinema ticket on light paper, torn along a dotted line, over the blurred still.
+      // A cinema ticket on light paper, over the blurred still. A dotted line tears it in two: the
+      // film and its seat, as the cinema printed them, then what the person made of it.
       function drawTicket(c) {
-        const { g, w, wide } = c;
+        const { g, w, wide, review } = c;
         drawScene(c, 0, 0, w, c.h);
         const align = c.tune.arrange === 'center' ? 'center' : 'left';
         const page = c.ink;
@@ -6188,6 +6300,7 @@
           star: mix(page.star, '#000000', 0.12),
         };
         const pad = wide ? 56 : c.square ? 42 : 52;
+        const gap = c.square ? 28 : 36;
         const bw = wide ? 1640 : c.story ? 912 : c.square ? 880 : 900;
         const bx = (w - bw) / 2;
         const room = c.foot - 88 - 20 - c.top;
@@ -6196,46 +6309,100 @@
           ? (wide ? 190 : c.square ? 130 : 180) * (c.tune.posterSize / 100)
           : 0;
         const beside = pw ? pw + 32 : 0;
-        let artH = wide ? 0 : c.story ? 500 : c.square ? 170 : 380;
-        const artW = wide && c.tune.backdrop ? 540 : 0;
-        const stubW = wide ? 380 : 0;
-        const tw = bw - pad * 2 - artW - stubW - beside;
+        const rated = review.rating || review.like;
+        const noted = Boolean(rated || review.text.trim());
+        // On a wide card the picture is on the left and the two parts share the rest.
+        let artW = wide && c.tune.backdrop ? (pw ? 360 : 440) : 0;
+        let partW = wide ? (bw - artW) / (noted ? 2 : 1) : bw;
+        let inner = partW - pad * 2;
         const o = {
-          title: wide ? [68, 60, 52, 46, 40] : [64, 56, 50, 44, 38],
-          note: [...(wide ? [46, 42] : []), 38, 35, 32, 29, 26],
+          title: wide ? [76, 68, 60, 54, 48, 42, 38] : [54, 50, 46, 42, 38],
+          note: [...(wide ? [41] : []), 37, 35, 32, 29, 26],
           titleRoom: 0.4,
         };
-        const fieldsH = 86;
-        const codeH = wide ? 92 : 76;
-        const main = column(
-          onPaper,
-          wide ? ['title', 'date', 'rating', 'review'] : ['title'],
-          tw,
-          wide ? 560 : room * 0.34,
-          align,
-          o,
-        );
-        const mainH = Math.max(main.h, pw * 1.5);
-        // Upright, the order is title, date, rating, then the review under the tear.
-        const stars = column(onPaper, wide ? [] : ['rating'], bw - pad * 2, 60, align, o);
-        const starsH = stars.h ? stars.h + 20 : 0;
-        const below = pad + mainH + 36 + fieldsH + starsH + 40 + 44 + 36 + codeH + pad;
-        const written = !wide && c.review.text.trim();
-        if (written) {
-          // A long review takes height from the picture first. The 40 is the gap that column()
-          // always sets aside above a review.
-          const full = column(onPaper, ['review'], bw - pad * 2, room, align, o).h;
-          artH = Math.max(artH * 0.5, Math.min(artH, room - below - full - 40));
+        let codeH = wide ? 92 : c.square ? 60 : 76;
+        let film;
+        let filmH;
+        let seat;
+        let entryH;
+        const measure = () => {
+          const height = wide ? 500 : room * 0.34;
+          film = column(onPaper, ['title'], inner - beside, height, align, o);
+          filmH = Math.max(film.h, pw * 1.5);
+          seat = ticketDetails(onPaper, inner, align);
+          entryH = filmH + (seat.h ? gap + seat.h : 0);
+        };
+        measure();
+        const bars = () => (codeH ? gap + codeH : 0);
+        let noteW = inner;
+        const notes = (height, note = o.note) =>
+          column(onPaper, ['rating', 'review'], noteW, height, align, { ...o, note });
+        const least = 500; // how tall a wide ticket is at least
+        let top = 0;
+        let bh;
+        let note;
+        if (wide) {
+          // A longer review gets a wider part, from the picture and the film's part, then a taller
+          // ticket, then smaller text. The bars make way last.
+          const split = ([art, share]) => {
+            artW = c.tune.backdrop ? art : 0;
+            partW = (bw - artW) * share;
+            inner = partW - pad * 2;
+            noteW = bw - artW - partW - pad * 2;
+            measure();
+          };
+          const splits = pw
+            ? [[360, 0.5], [300, 0.46]]
+            : [[440, 0.5], [400, 0.42], [340, 0.36]];
+          const fits = (height, sizes) =>
+            splits.some((way) => {
+              split(way);
+              note = notes(height - pad * 2 - bars(), sizes);
+              return !c.cut.review;
+            });
+          if (noted) {
+            const steps = [
+              [32, [least, 580, 660]],
+              [29, [660, 720]],
+              [0, [720, room]],
+            ];
+            const found = steps.some(([smallest, heights]) => {
+              const sizes = o.note.filter((size) => size >= smallest);
+              return heights.some((height) => fits(height, sizes));
+            });
+            if (!found) {
+              codeH = 0;
+              note = notes(room - pad * 2);
+            }
+          }
+          const entry = entryH + (noted ? 0 : bars());
+          bh = pad * 2 + Math.max(least - pad * 2, entry, noted ? note.h + bars() : 0);
+          // The details spread over the height that the title leaves.
+          if (noted) seat = ticketDetails(onPaper, inner, align, bh - pad * 2 - filmH - gap);
+        } else {
+          // A long review takes height from the picture first, then from the bars, then all that the
+          // picture has left.
+          let artH = !c.tune.backdrop ? 0 : c.story ? 500 : c.square ? 220 : 380;
+          const full = noted ? notes(room).h : 0;
+          const fit = () => {
+            const rest = pad + entryH + (noted ? pad * 2 : 0) + bars() + pad;
+            top = Math.max(artH * 0.5, Math.min(artH, room - rest - full));
+            if (noted) note = notes(room - top - rest);
+            bh = top + rest + (note?.h || 0);
+          };
+          fit();
+          if (c.cut.review) {
+            codeH = 0;
+            fit();
+          }
+          if (c.cut.review && c.tight) {
+            artH = 0;
+            fit();
+          }
         }
-        const top = !wide && c.tune.backdrop ? artH : 0;
-        const used = top + below;
-        const note = written
-          ? column(onPaper, ['review'], bw - pad * 2, Math.max(60, room - used), align, o)
-          : null;
-        const bh = wide ? Math.max(560, mainH + pad * 2) : used + (note ? note.h : -36);
         c.used.anchor = room - bh > 2;
         const by = c.top + Math.max(0, (room - bh) * ({ top: 0, bottom: 1 }[c.tune.anchor] ?? 0.5));
-        const tear = wide ? bx + bw - stubW : by + top + pad + mainH + 36 + fieldsH + starsH + 40;
+        const tear = wide ? bx + artW + partW : by + top + pad + entryH + pad;
 
         // The paper is cut out on its own canvas, so the notches show what's behind it.
         const sheet = newCanvas(w, c.h);
@@ -6250,17 +6417,19 @@
         if (artW) drawScene(scene, bx, by, artW, bh);
         else if (top) drawScene(scene, bx, by, bw, top);
         s.restore();
-        s.fillStyle = ink.dim;
-        for (let d = 46; d < (wide ? bh : bw) - 40; d += 22) {
-          s.beginPath();
-          s.arc(wide ? tear : bx + d, wide ? by + d : tear, 3.5, 0, Math.PI * 2);
-          s.fill();
-        }
-        s.globalCompositeOperation = 'destination-out';
-        for (const end of [0, 1]) {
-          s.beginPath();
-          s.arc(wide ? tear : bx + end * bw, wide ? by + end * bh : tear, 26, 0, Math.PI * 2);
-          s.fill();
+        if (noted) {
+          s.fillStyle = ink.dim;
+          for (let d = 46; d < (wide ? bh : bw) - 40; d += 22) {
+            s.beginPath();
+            s.arc(wide ? tear : bx + d, wide ? by + d : tear, 3.5, 0, Math.PI * 2);
+            s.fill();
+          }
+          s.globalCompositeOperation = 'destination-out';
+          for (const end of [0, 1]) {
+            s.beginPath();
+            s.arc(wide ? tear : bx + end * bw, wide ? by + end * bh : tear, 26, 0, Math.PI * 2);
+            s.fill();
+          }
         }
         g.save();
         g.shadowColor = 'rgb(0 0 0 / 0.45)';
@@ -6269,46 +6438,93 @@
         g.drawImage(sheet, 0, 0);
         g.restore();
 
-        const ix = bx + pad + artW;
-        const iy = wide ? by + (bh - mainH) / 2 : by + top + pad;
+        const ix = bx + artW + pad;
+        const iy = by + top + pad;
         if (pw) placePoster(onPaper, ix, iy, pw);
-        main.draw(ix + beside, iy);
-        const fields = [
-          ['Date', c.review.date ? shortDate(c.review.date) : ''],
-          ['Viewing', !c.show.date ? '' : c.review.rewatch ? 'Rewatch' : 'First watch'],
-          ['Admit', 'One'],
-        ].filter(([, v]) => v);
-        const field = ([label, value], fx, fy, a) => {
-          spaced(g, label, fx, fy + 20, wide ? 28 : 25, ink.dim, a);
-          font(g, 700, wide ? 38 : 34, LB.sans);
-          g.fillStyle = ink.white;
-          g.textAlign = a;
-          g.fillText(value, fx, fy + 62);
-          g.textAlign = 'left';
-        };
-        if (wide) {
-          const sx = tear + 52;
-          const sw = bx + bw - 48 - sx;
-          // The date is with the title here, since the stub is read last.
-          fields
-            .filter(([label]) => label !== 'Date')
-            .forEach((f, i) => field(f, sx, by + pad + i * 112, 'left'));
-          drawBarcode(c, sx, by + bh - pad - codeH, sw, codeH, ink.white);
-        } else {
-          const fy = by + top + pad + mainH + 36;
-          const fw = bw - pad * 2;
-          place(c, 'date', bx + pad, fy, fw, fieldsH - 14, () =>
-            fields.forEach((f, i) => {
-              const a = ['left', 'center', 'right'][fields.length === 2 && i ? 2 : i];
-              field(f, bx + pad + (fw * i) / Math.max(1, fields.length - 1), fy, a);
-            }),
-          );
-          stars.draw(bx + pad, fy + fieldsH + 20);
-          note?.draw(bx + pad, tear + 44);
-          drawBarcode(c, bx + pad, by + bh - pad - codeH, fw, codeH, ink.white);
-        }
+        film.draw(ix + beside, iy);
+        // The bars close the ticket, under what the person wrote. On a wide card the details end on
+        // the same line as the bars beside them.
+        const end = by + bh - pad;
+        seat.draw(ix, wide && noted ? end - seat.h : iy + filmH + gap);
+        const nx = wide ? tear + pad : ix;
+        note?.draw(nx, wide ? iy : tear + pad);
+        if (codeH) drawBarcode(c, noted ? nx : ix, end - codeH, noted ? noteW : inner, codeH, ink.white);
         c.ink = page;
         drawFooter(c, 'center');
+      }
+
+      // The date, theater, row, seat and admission, as small labels over their values. What's empty
+      // is left out. With a height to fill, they take more lines and stand further apart.
+      function ticketDetails(c, width, align, height = 0) {
+        const { g, ink, review, wide } = c;
+        const gap = 40;
+        const least = 92;
+        const valueH = 70; // a label and its value
+        const { theater, row, seat, admit } = review.ticket;
+        const filled = (list) =>
+          list.map(([name, value]) => ({ name, value: value.trim() })).filter((f) => f.value);
+        const date = filled([['Date', review.date && shortDate(review.date)]]);
+        const hall = filled([['Theater', theater]]);
+        const spot = filled([
+          ['Row', row],
+          ['Seat', seat],
+          ['Admit', admit],
+        ]);
+        const items = [...date, ...hall, ...spot];
+        // One line, or the seat under the date and theater, or a long theater on its own line.
+        const ways = [[items], [[...date, ...hall], spot], [hall, [...date, ...spot]]];
+        const apart = [date, hall, spot];
+        if (height >= least * 2 + valueH) ways.unshift(apart);
+        else if (height >= least + valueH) ways.push(ways.shift());
+        ways.forEach((way, i) => (ways[i] = way.filter((line) => line.length)));
+        const total = (line) => line.reduce((sum, { w }) => sum + w, gap * (line.length - 1));
+        let size;
+        let label;
+        let lines;
+        // Long details get smaller before they're cut off.
+        for (const scale of [1, 0.88, 0.76, 0.66]) {
+          size = (wide ? 36 : 32) * scale;
+          label = (wide ? 26 : 24) * Math.max(0.8, scale);
+          for (const item of items) {
+            font(g, 700, size, LB.sans);
+            const value = g.measureText(item.value).width;
+            item.w = Math.max(value, spacedWidth(g, item.name, label));
+          }
+          lines = ways.find((way) => way.every((line) => total(line) <= width));
+          if (lines) break;
+        }
+        lines ||= ways[1];
+        const gaps = lines.length - 1;
+        // The space over the first line matches what's between the lines.
+        const lineH = Math.max(least, (height + 36) / Math.max(1, lines.length));
+        const h = lines.length ? gaps * lineH + valueH : 0;
+        const drawLine = (line, x, y) => {
+          // What's still too long is cut to the room the others leave, or to an equal share.
+          const share = (width - gap * (line.length - 1)) / line.length;
+          const over = Math.max(0, total(line) - width);
+          const widest = Math.max(...line.map((item) => item.w));
+          const widths = line.map(({ w }) =>
+            !over || w <= share ? w : w === widest ? Math.max(share, w - over) : w,
+          );
+          const free = width - widths.reduce((a, b) => a + b, 0);
+          let at = line.length === 1 && align === 'center' ? x + free / 2 : x;
+          line.forEach((item, i) => {
+            spaced(g, item.name, at, y + 20, label, ink.dim);
+            font(g, 700, size, LB.sans);
+            g.fillStyle = ink.white;
+            g.fillText(clip(g, item.value, widths[i] + 1), at, y + 62);
+            at += widths[i] + free / Math.max(1, line.length - 1);
+          });
+        };
+        return {
+          h,
+          draw(x, y) {
+            if (!h) return;
+            place(c, 'ticket', x, y, width, h, () =>
+              lines.forEach((line, i) => drawLine(line, x, y + i * lineH)),
+            );
+          },
+        };
       }
 
       // Bars made from the film's name, so a film always gets the same ones.
@@ -6334,24 +6550,22 @@
         let h;
         let draw;
         if (arrange === 'side') {
-          // All the text is next to the poster, which leaves it more width on shorter cards.
+          // All the text is next to the poster. The poster takes one of three columns and the text
+          // the other two. A wide card is too short for that, so its poster is narrower.
           const gap = c.wide ? 88 : 44;
-          const full = c.wide ? 500 : c.story ? 444 : c.square ? 300 : 380;
+          const full = c.wide ? 500 * (o.poster || 1) : (cw - gap * 2) / 3;
           let pw;
           let tw;
           let text;
           // A long review takes width from the poster before it's cut, unless the person set the
           // poster's size.
           for (const share of tune.posterSize === 100 ? [1, 0.85, 0.7, 0.55] : [1]) {
-            pw = sized(c, 'posterSize', full * (o.poster || 1), {
+            pw = sized(c, 'posterSize', full, {
               max: Math.min(avail / 1.5, cw * 0.62),
             });
             pw *= share;
             tw = cw - pw - gap;
-            text = column(c, all, tw, avail, 'left', {
-              ...o,
-              title: o.title || [68, 60, 52, 46, 40],
-            });
+            text = column(c, all, tw, avail, 'left', o);
             if (!c.cut.review) break;
           }
           h = Math.max(pw * 1.5, text.h);
@@ -6361,13 +6575,13 @@
           };
         } else {
           const center = arrange === 'center';
-          const tw = c.wide ? cw * 0.64 : cw;
+          const tw = c.wide ? cw * (c.tight ? 0.84 : 0.64) : cw;
           const want = (c.story ? 620 : c.wide ? 400 : c.square ? 330 : 460) * (o.poster || 1);
           const text = column(
             c,
             all,
             tw,
-            poster ? avail * 0.62 : avail,
+            poster ? avail * (c.tight ? 0.74 : 0.62) : avail,
             center ? 'center' : 'left',
             o,
           );
@@ -6411,6 +6625,7 @@
       function column(c, parts, width, height, align, o = {}) {
         const { g, review, tune, style, ink } = c;
         const film = review.film;
+        const kind = c.wide ? 'wide' : 'upright';
         const blocks = [];
         const add = (id, h, gap, draw) =>
           blocks.push({ id, h, gap: blocks.length ? gap : 0, draw });
@@ -6430,41 +6645,38 @@
           });
           c.used.px.logoSize = [lw, lh];
         } else if (parts.includes('title')) {
+          const name = film.title || 'Film title';
+          const family = FONTS[style.titleFont];
+          const sizes = (o.title || TYPE[kind].title).slice(c.tight ? -2 : 0);
           const title = fitLines(
             g,
-            film.title || 'Film title',
+            name,
             width,
             height * (o.titleRoom || 0.4),
-            scaled(o.title || [76, 66, 58, 50, 44, 38], style.titleSize),
+            wordSizes(g, name, width, scaled(sizes, style.titleSize), 700, family),
             1.14,
             700,
-            FONTS[style.titleFont],
+            family,
           );
           add('title', title.h + yearDrop(g, title, film.year, width), 0, (x, y) =>
             drawTitle(c, title, film.year, x + mid, y, width, align),
           );
           c.used.px.titleSize = title.size;
         }
-        const seen = parts.includes('date') && (review.date || review.rewatch);
-        const line = seen ? watched(review) : '';
-        if (line) {
-          add('date', 42, 18, (x, y) => {
-            font(g, 400, c.wide ? 38 : 35, LB.sans);
-            g.fillStyle = ink.text;
-            g.textAlign = align;
-            g.fillText(clip(g, line, width), x + mid, y + 33);
-          });
-        }
+        // The date and stars keep up with a layout that has larger or smaller text.
+        const meta = o.meta || 1;
+        const dated = TYPE[kind].date * meta;
+        const starred = TYPE[kind].stars * meta;
         if (parts.includes('rating') && (review.rating || review.like)) {
           c.used.star = review.rating > 0;
           c.used.heart = review.like;
-          add('rating', 46, 22, (x, y) =>
+          add('rating', starred, 20 * meta, (x, y) =>
             drawRating(
               g,
               review,
               x + mid,
-              y + 23,
-              46,
+              y + starred / 2,
+              starred,
               align,
               '',
               ink.star,
@@ -6472,6 +6684,16 @@
               c.show.empty,
             ),
           );
+        }
+        const seen = parts.includes('date') && (review.date || review.rewatch);
+        const line = seen ? watched(review) : '';
+        if (line) {
+          add('date', dated * 1.2, 18 * meta, (x, y) => {
+            font(g, 400, dated, LB.sans);
+            g.fillStyle = ink.text;
+            g.textAlign = align;
+            g.fillText(clip(g, line, width), x + mid, y + dated * 0.94);
+          });
         }
         const sum = () => blocks.reduce((t, b) => t + b.gap + b.h, 0);
         const text = review.text.trim();
@@ -6484,7 +6706,7 @@
             width,
             Math.max(40, height - sum() - gap),
             scaled(
-              o.note || [...(c.wide ? [54, 50, 47] : []), 44, 41, 38, 35, 32, 29],
+              [...(o.note || TYPE[kind].note), ...(c.tight ? [26, 24] : [])],
               style.reviewSize,
             ),
             1.5,
@@ -6535,8 +6757,9 @@
         const { g, tune, ink } = c;
         if (!tune.backdrop) return;
         const film = c.scene || {};
-        const still = c.image(film.backdrop);
-        const img = still || c.image(film.poster);
+        const img = c.image(film.backdrop) || c.image(film.poster);
+        // Where the picture is the subject, the poster fills in for a still as it is.
+        const sharp = c.image(film.backdrop) || c.pictured;
         g.save();
         g.beginPath();
         g.rect(x, y, w, h);
@@ -6550,7 +6773,7 @@
           const k = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (tune.zoom / 100);
           const [iw, ih] = [img.naturalWidth * k, img.naturalHeight * k];
           c.used.scene = true;
-          if (still) {
+          if (sharp) {
             c.used.still = true;
             c.used.panX ||= iw - w > 1;
             c.used.panY ||= ih - h > 1;
@@ -6558,9 +6781,9 @@
             c.used.px.panY = ((ih - h) * (tune.panY - 50)) / 100;
           }
           s.drawImage(img, ((w - iw) * tune.panX) / 100, ((h - ih) * tune.panY) / 100, iw, ih);
-          // Without a still, the poster's colors stand in, too blurred to read as a poster.
-          g.globalAlpha = still ? 1 : 0.6;
-          g.drawImage(soften(scene, still ? tune.blur : 85), x, y, w, h);
+          // Elsewhere only its colors stand in, too blurred to read as a poster.
+          g.globalAlpha = sharp ? 1 : 0.6;
+          g.drawImage(soften(scene, sharp ? tune.blur : 85), x, y, w, h);
           g.globalAlpha = 1;
         }
         if (tune.dark) {
@@ -6864,10 +7087,14 @@
       function drawTopRow(c, films, align, layout) {
         const { g, w, h, x, cw } = c;
         const bottom = textFoot(c);
-        const head = heading(c, cw, align, c.wide ? [92, 80, 68, 56] : [76, 68, 60, 52, 44]);
+        // On a wide card the row leaves a column free, which the heading takes.
+        const beside = c.wide && align === 'left' && Boolean(prefs.topHeading.trim());
+        const shelf = posters(c, films, 4, cw, h * (beside ? 0.42 : c.wide ? 0.46 : 0.5), align);
+        const headW = beside ? cw - shelf.w - 64 : cw;
+        const sizes = c.wide ? [76, 68, 60, 52, 46, 40] : [60, 54, 48, 42];
+        const head = heading(c, headW, align, sizes);
         const gap = head.h ? 32 : 0;
-        const shelf = posters(c, films, 4, cw, c.wide ? h * 0.46 : h * 0.5, align);
-        const total = head.h + gap + shelf.h;
+        const total = beside ? Math.max(head.h, shelf.h) : head.h + gap + shelf.h;
         const low = bottom - total;
         const y = anchored(
           c,
@@ -6889,7 +7116,8 @@
           fade(g, w, height, c.ink.bg);
         }
         head.draw(x, y);
-        shelf.draw(align === 'center' ? (w - shelf.w) / 2 : x, y + head.h + gap);
+        const sx = align === 'center' ? (w - shelf.w) / 2 : beside ? x + cw - shelf.w : x;
+        shelf.draw(sx, beside ? y : y + head.h + gap);
         drawFooter(c, align);
       }
 
@@ -6900,7 +7128,7 @@
         c.used.body = films.length > 0;
         const cols = c.story || films.length < 2 ? 1 : 2;
         const rows = Math.ceil(films.length / cols);
-        const head = heading(c, cw, align, c.wide ? [72, 64, 56] : [76, 68, 60, 52, 44]);
+        const head = heading(c, cw, align, c.wide ? [72, 64, 56] : [60, 54, 48, 42]);
         const bottom = textFoot(c);
         const gap = head.h ? 32 : 0;
         const seam = 6;
@@ -7149,13 +7377,16 @@
       function drawRated(c, s, o) {
         const { x, cw, wide } = c;
         const ranked = s.ranked.filter((f) => f.rating);
-        const cols = wide ? 8 : c.square ? 5 : 4;
-        const gap = 24;
-        const pw = (cw - gap * (cols - 1)) / cols;
+        const most = wide ? 8 : c.square ? 5 : 4;
+        const pw = (cw - 24 * (most - 1)) / most;
         const rowH = pw * 1.5 + 50;
-        const fits = Math.floor((o.room - 90 + gap) / (rowH + gap));
-        const rows = Math.max(1, Math.min(wide ? 2 : 3, fits, Math.ceil(ranked.length / cols)));
-        const height = rows * (rowH + gap) - gap;
+        const fits = Math.floor((o.room - 90 + 24) / (rowH + 24));
+        // Only whole rows. A wide card evens out its two when there are nearly enough films.
+        const even = wide && fits > 1 && ranked.length >= 12;
+        const cols = even ? Math.min(most, Math.floor(ranked.length / 2)) : most;
+        const gap = (cw - pw * cols) / (cols - 1);
+        const rows = Math.max(1, Math.min(wide ? 2 : 3, fits, Math.floor(ranked.length / cols)));
+        const height = rows * (rowH + 24) - 24;
         const y = o.start(height, CARDS.rated, 76);
         place(c, 'films', x, y, cw, height, () =>
           drawShelf(c, ranked.slice(0, rows * cols), x, y, cols, pw, gap, rowH, o),
@@ -7403,12 +7634,19 @@
         const letters = [...text.normalize('NFC').toUpperCase()];
         const gap = size * 0.075;
         const widths = letters.map((l) => g.measureText(l).width + gap);
-        const total = widths.reduce((a, b) => a + b, -gap);
+        const total = spacedWidth(g, text, size);
         let at = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
         letters.forEach((l, i) => {
           g.fillText(l, at, y);
           at += widths[i];
         });
+      }
+
+      function spacedWidth(g, text, size) {
+        font(g, 400, size, LB.sans);
+        const gap = size * 0.075;
+        const letters = [...text.normalize('NFC').toUpperCase()];
+        return letters.reduce((sum, l) => sum + g.measureText(l).width + gap, -gap);
       }
 
       function rule({ g, ink }, x, y, width, alpha = 1) {
@@ -7724,6 +7962,9 @@
           const value = prefs.review[t.dataset.review];
           if (t.type === 'checkbox') t.checked = value;
           else if (t !== document.activeElement) t.value = value;
+        }
+        for (const t of els.ticketInputs) {
+          if (t !== document.activeElement) t.value = prefs.review.ticket[t.dataset.ticket];
         }
         for (const t of els.showInputs) t.checked = prefs.show[t.dataset.show];
         els.emptyStars.hidden = !prefs.show.rating;
@@ -8053,6 +8294,12 @@
         return artSets.get(id);
       }
 
+      // Whether the picture is the layout's subject. In the others it's what the text is on.
+      function isPictured() {
+        const { mode, layouts } = prefs;
+        return mode !== 'wrapped' && ['frame', 'ticket'].includes(layouts[mode]);
+      }
+
       // The picture in use. Without a still, the blurred poster stands in for the backdrop.
       function artChosen(kind, film) {
         return film[kind] || (kind === 'backdrop' && film.poster ? BLURRED : '');
@@ -8068,7 +8315,7 @@
           tile('', '', none) +
           `<button class="art ${kind} state" type="button" data-action="art-own" data-kind="${kind}"><span class="art-none"><span class="icon" aria-hidden="true">add_photo_alternate</span>Upload</span></button>` +
           (kind === 'backdrop' && film.poster && !film.backdrop
-            ? tile(BLURRED, imageUrl(film.poster, 'w185'), 'Blurred poster')
+            ? tile(BLURRED, imageUrl(film.poster, 'w185'), isPictured() ? 'Poster' : 'Blurred poster')
             : '') +
           (own ? tile(own, imageUrl(own, 'w185'), `Your ${ART_NAMES[kind]}`) : '') +
           list
@@ -8397,6 +8644,7 @@
       function renderLook() {
         const { mode, size } = prefs;
         els.avatarRow.hidden = mode === 'review';
+        els.ticketPanel.hidden = mode !== 'review' || prefs.layouts.review !== 'ticket';
         const layouts = Object.entries(LAYOUTS[mode]).map(([id, label]) => [
           id,
           layoutArt(LAYOUT_ART[mode][id][size], size) + label,
@@ -8438,6 +8686,7 @@
         if (drawAgain) return;
         els.canvas.width = card.width;
         els.canvas.height = card.height;
+        els.stage.classList.toggle('wide', card.width > card.height);
         const g = els.canvas.getContext('2d');
         g.drawImage(card, 0, 0);
         boxes = card.boxes;
