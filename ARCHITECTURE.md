@@ -15,7 +15,7 @@ browser_baseline: Evergreen browsers from 2024 on (light-dark(), :has(), linear(
 
 ## Overview
 
-Mini-Apps is a collection of single-page, zero-build web apps. Each app lives in its own folder and runs entirely in the browser, with no server, bundler or package install. The repository is deployed as one site (`vietanhbui2000.pages.dev/mini-apps/<app>/`), so **every app shares one origin and one `localStorage`**.
+Mini-Apps is a collection of single-page, zero-build web apps. Each app lives in its own folder and runs entirely in the browser, with no server, bundler or package install. The one exception is Lobby Card's relay (see Tech Stack). The repository is deployed as one site (`vietanhbui2000.pages.dev/mini-apps/<app>/`), so **every app shares one origin and one `localStorage`**.
 
 The design system is Material 3 Expressive (see `DESIGN.md`). Every app uses it.
 
@@ -42,6 +42,8 @@ The design system is Material 3 Expressive (see `DESIGN.md`). Every app uses it.
 - **WebAssembly codecs:** jSquash from jsDelivr (`/+esm`), only in Image Converter: `@jsquash/webp@1.5.0`, `@jsquash/avif@2.1.1`, `@jsquash/jpeg@1.6.0` (MozJPEG), `@jsquash/oxipng@2.3.0` and `@jsquash/resize@2.1.1` (Lanczos3). They're the Squoosh codecs. Each loads on the first image in its format, in a Web Worker started from an inline script, and runs single-threaded since the site isn't cross-origin isolated. Their `.wasm` files go in the app's own `image-converter-codecs` Cache Storage, through each library's init hook, so ⋮ → Downloaded components can download one ahead of time (in a worker of its own) and remove one or all of them; the browser's HTTP cache can't be cleared from a page. Images decode with the browser's own `createImageBitmap`.
 - **Speech recognition:** [TinyASR](https://github.com/dkaraush/tinyasr) (Apache 2.0), only in Speech to Text. The WebAssembly engine loads from jsDelivr (`/gh/dkaraush/tinyasr@<commit>`) and the models from Hugging Face (`TelegramMessenger/TinyASR`), both pinned to a commit; update the two together. They load on the first transcription, in a Web Worker started from an inline script, single-threaded, and stay in the app's own `speech-to-text-models` Cache Storage, so ⋮ → Downloaded components can download the chosen language's model ahead of time (in a worker of its own) and remove one language's model or everything. Each language's model is 30 to 40 MB; the engine and language detector add about 7 MB. The microphone goes through an inline AudioWorklet that resamples to 16 kHz. The last live recording stays in memory as a 16-bit WAV (about 2 MB a minute) until it’s cleared or replaced, or the page closes; the app asks before replacing, and the browser before closing, on text that was neither copied nor downloaded, or a recording that wasn’t downloaded. A recording whose transcription fails is kept without text. A screen wake lock is held during every job and taken again when the page comes back into view. Several files download as one ZIP, with the same `makeZip` as Image Converter.
 - **Web APIs:** Open-Meteo for Widget Maker's weather and place search. It's free, needs no key, and allows cross-origin requests.
+- **Film data:** TMDB, only in Lobby Card: film search, posters, backdrops, title images, runtimes and cast. It needs a free key, which each person adds in ⋮ → TMDB key; without one, the app works from a diary, a typed title and own images.
+- **Server function:** `lobby-card/relay.js`, the only server-side code. Browsers can't read Letterboxd's public diary feeds, boxd.it links and posters from another site, so it passes them on and stores nothing. Cloudflare Pages only looks for functions in the deployed repo, so `functions/mini-apps/lobby-card/api.js` in `vietanhbui2000` re-exports it at `/mini-apps/lobby-card/api`. That file imports `relay.js` by path: moving or renaming `relay.js` breaks the whole site's deploy. A static server doesn't run it, so loading from Letterboxd doesn't work in local previews.
 
 ## System Map
 
@@ -60,6 +62,7 @@ mini-apps/
     │                          # in its primary-container colors, light and dark
     ├── manifest.json          # PWA manifest (optional)
     ├── widget.html            # Other pages (optional), like Widget Maker's embeddable widget
+    ├── relay.js               # Server function (only in Lobby Card)
     ├── defaults.js            # Shipped defaults (optional), like the startpage's preferences and
     │                          # engines, loaded by a script tag before the main script
     └── icons, assets…         # Other assets (optional)
@@ -109,7 +112,7 @@ Because all apps share one origin:
 - **Namespace every key by app.** Store all of an app's preferences as **one JSON object under the app's folder name** (`localStorage['startpage']`). Derived caches use `<app>:<name>` (`startpage:scheme`).
 - **Never call `localStorage.clear()`.** It would wipe other apps' data, including 2FA secrets. Reset by replacing or removing your own keys.
 - **Sanitize on every read.** `sanitizePrefs()` merges defaults, type-checks each field, validates enums, and drops unknown keys. Storage and imported files both go through it.
-- **Keep open tabs in step.** Each tab holds its own copy of the preferences and saves all of it, so an older tab would undo a newer one's change. Apps that store something people make or collect (2FA Authenticator, Blank Page, Startpage, DNS Profile Generator, YouTube Player) take over another tab's save in `syncPrefs()`, on `storage` and whenever the page is shown again. An Undo that would put back an older copy is withdrawn.
+- **Keep open tabs in step.** Each tab holds its own copy of the preferences and saves all of it, so an older tab would undo a newer one's change. Apps that store something people make or collect (2FA Authenticator, Blank Page, Startpage, DNS Profile Generator, YouTube Player, Lobby Card) take over another tab's save in `syncPrefs()`, on `storage` and whenever the page is shown again. An Undo that would put back an older copy is withdrawn.
 - **Ask the browser to keep what can't be replaced.** 2FA Authenticator, Blank Page and Startpage call `navigator.storage.persist()` once there's something to lose (`keepStorage()`). Without it, a browser may delete a site's data when space runs low.
 - **No migrations by default.** When a storage layout changes, start from defaults. Add migration code only for data that can't simply be re-entered: read the old key once, write the new one, and remove the old key only after the write succeeds. Current migrations: 2FA secrets (`totpAccounts` → `2fa-auth`) and Blank Page text (`blank-page-single-v1` → `blank-page`).
 
@@ -125,6 +128,7 @@ Because all apps share one origin:
 | Background Remover                                 | `bg-remover`                    | Theme, fill, crop and format. Images never leave the page; the model lives in Cache Storage.                                                                                                     |
 | Image Converter                                    | `image-converter`               | Theme, resize box, how to compress (off, quality, file size or lossless), quality for each format, file size target and format. Images never leave the page; the encoders live in Cache Storage. |
 | Speech to Text                                     | `speech-to-text`                | Theme, mode (live or file), language and timestamps. Audio and transcripts are never saved; the models live in Cache Storage.                                                                                                    |
+| Lobby Card                                         | `lobby-card`                    | Theme, TMDB key, username, and the cards with their styles. The imported diary, film details and own images live in IndexedDB (`lobby-card`).                                                                                    |
 | Widget Maker                                       | `widget-maker`                  | Theme and the weather place and units. A widget's own settings live in its link, never in storage.                                                                                                                               |
 
 - Wrap every storage call in `try/catch`. The app must still work, unsaved, when storage is blocked (private windows, `data:` URLs).

@@ -16,6 +16,7 @@ A small collection of *mini apps* built with *web technologies*. Vibe-coded with
 | [Background Remover](https://vietanhbui2000.pages.dev/mini-apps/bg-remover/) | Remove the background from any image, right on your device. | [`./bg-remover`](./bg-remover) |
 | [Image Converter](https://vietanhbui2000.pages.dev/mini-apps/image-converter/) | Convert images to JPEG, PNG, WebP or AVIF, right on your device. | [`./image-converter`](./image-converter) |
 | [Speech to Text](https://vietanhbui2000.pages.dev/mini-apps/speech-to-text/) | Transcribe speech live or from a file, right on your device. | [`./speech-to-text`](./speech-to-text) |
+| [Lobby Card](https://vietanhbui2000.pages.dev/mini-apps/lobby-card/) | Turn your Letterboxd reviews, top 4 and year into images to share. | [`./lobby-card`](./lobby-card) |
 | [QR Code Generator](https://vietanhbui2000.pages.dev/mini-apps/qr-code-gen/) | Simple, customizable QR Code generator. | [`./qr-code-gen`](./qr-code-gen) |
 | [Minimal YouTube Player](https://vietanhbui2000.pages.dev/mini-apps/minimal-youtube-player/) | Play any YouTube video or livestream without distraction. | [`./minimal-youtube-player`](./minimal-youtube-player) |
 

@@ -228,6 +228,7 @@ Each app picks one seed when it's redesigned, which gives it a quiet identity of
 | Background Remover    | `#008cc6`                   | Tonal | Sky blue                 |
 | Image Converter       | `#f38200`                   | Tonal | Orange                   |
 | Speech to Text        | `#b3b100`                   | Tonal | Yellow-green             |
+| Lobby Card            | `#00e054`                   | Tonal | Letterboxd green         |
 
 Pick a seed whose hue is clearly apart from the others: Tonal Spot lowers chroma, so seeds closer than about 30° of hue come out looking alike (orange and red both turn brown).
 
