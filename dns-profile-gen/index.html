@@ -757,6 +757,7 @@
 
       .actionbar .btn {
         flex: 1;
+        min-width: max-content;
         height: 48px;
         border-radius: 24px;
       }
@@ -1136,6 +1137,10 @@
         color: var(--on-surface-variant);
         font-size: 16px;
         line-height: 16px;
+        max-width: calc(100% - 24px);
+        overflow-x: clip;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         pointer-events: none;
         translate: 0 -50%;
         transition:
@@ -1253,6 +1258,20 @@
         height: 1px;
         margin: 8px 0;
         background: var(--outline-variant);
+      }
+
+      /* Start over is in the app bar, except on phones, where it moves into the menu to leave
+         room for the title. */
+      @media (min-width: 600px) {
+        .phone-only {
+          display: none;
+        }
+      }
+
+      @media (max-width: 599px) {
+        .wide-only {
+          display: none;
+        }
       }
 
       /* Switch */
@@ -1686,7 +1705,7 @@
         <div class="top">
           <h1 class="top-title">DNS Profile Generator</h1>
           <button
-            class="icon-btn state"
+            class="icon-btn state wide-only"
             type="button"
             data-action="reset"
             aria-label="Start over"
@@ -1986,6 +2005,10 @@
 
     <!-- More Menu -->
     <div class="menu" id="more-menu" popover role="menu">
+      <button class="menu-item state phone-only" type="button" role="menuitem" data-action="reset">
+        <span class="icon" aria-hidden="true">restart_alt</span>Start over
+      </button>
+      <div class="menu-divider phone-only" role="separator"></div>
       <button class="menu-item state" id="theme-btn" type="button" role="menuitem">
         <span class="icon" id="theme-icon" aria-hidden="true">brightness_auto</span>Theme
         <span class="menu-trail" id="theme-name">Auto</span>
@@ -2712,14 +2735,21 @@
         const r = anchor.getBoundingClientRect();
         menu.style.top = `${r.bottom + 4}px`;
         menu.style.right = `${Math.max(8, innerWidth - r.right)}px`;
-        menu.querySelector('.menu-item')?.focus({ focusVisible: false });
+        menuItems(menu)[0]?.focus({ focusVisible: false });
+      }
+
+      // The items that can take focus; some only show on phones.
+      function menuItems(menu) {
+        return [...menu.querySelectorAll('.menu-item:not(:disabled)')].filter((item) =>
+          item.checkVisibility(),
+        );
       }
 
       // Up/Down move through menu items, wrapping around.
       function handleMenuKeydown(e) {
         if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
         e.preventDefault();
-        const items = [...e.currentTarget.querySelectorAll('.menu-item:not(:disabled)')];
+        const items = menuItems(e.currentTarget);
         const i = items.indexOf(document.activeElement);
         const step = e.key === 'ArrowDown' ? 1 : -1;
         items.at(i < 0 && step < 0 ? -1 : (i + step) % items.length)?.focus();
