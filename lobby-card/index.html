@@ -2030,6 +2030,12 @@
         color: var(--on-surface-variant);
       }
 
+      /* Credits lead with a logo, all in one box size so their text lines up. */
+      .about-logo {
+        flex: none;
+        object-fit: contain;
+      }
+
       .about-row .trail {
         margin-left: auto;
         font-size: 20px;
@@ -3319,17 +3325,19 @@
       <div class="about-head">
         <img class="about-icon" src="favicon.svg" alt="" width="64" height="64" />
         <h2 class="dialog-title" id="about-title">Lobby Card</h2>
-        <p class="about-desc">
-          Turn your Letterboxd reviews, top 4 and year into images to share. Loading a diary sends
-          the username through this site to Letterboxd; nothing is kept. Not affiliated with
-          Letterboxd.
-        </p>
+        <p class="about-desc">Turn your Letterboxd reviews, top 4 and year into images to share.</p>
       </div>
       <div class="about-list">
-        <div class="about-row">
-          <span class="icon" aria-hidden="true">person</span
-          ><span class="about-text"><small>Made by</small>Việt Anh Bùi</span>
-        </div>
+        <a
+          class="about-row state"
+          href="https://vietanhbui2000.pages.dev/"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="icon" aria-hidden="true">person</span>
+          <span class="about-text"><small>Made by</small>Việt Anh Bùi</span>
+          <span class="icon trail" aria-hidden="true">arrow_outward</span>
+        </a>
         <a
           class="about-row state"
           href="https://github.com/vietanhbui2000/mini-apps/tree/main/lobby-card"
@@ -3340,13 +3348,36 @@
           ><span class="about-text"><small>Source code</small>GitHub</span
           ><span class="icon trail" aria-hidden="true">arrow_outward</span>
         </a>
+        <a class="about-row state" href="https://letterboxd.com/" target="_blank" rel="noopener">
+          <img
+            class="about-logo"
+            src="assets/letterboxd-dark.svg"
+            alt="Letterboxd"
+            width="88"
+            height="24"
+            loading="lazy"
+          />
+          <span class="about-text"
+            ><small
+              >Loading a diary sends your username to Letterboxd. Nothing is stored. Not affiliated
+              with Letterboxd.</small
+            ></span
+          ><span class="icon trail" aria-hidden="true">arrow_outward</span>
+        </a>
         <a
           class="about-row state"
           href="https://www.themoviedb.org/"
           target="_blank"
           rel="noopener"
         >
-          <img src="assets/tmdb.svg" alt="TMDB" width="88" loading="lazy" />
+          <img
+            class="about-logo"
+            src="assets/tmdb.svg"
+            alt="TMDB"
+            width="88"
+            height="24"
+            loading="lazy"
+          />
           <span class="about-text"
             ><small
               >This product uses the TMDB API but is not endorsed or certified by TMDB.</small
