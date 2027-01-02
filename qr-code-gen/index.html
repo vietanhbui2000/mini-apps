@@ -622,9 +622,10 @@
         flex: none;
       }
 
-      /* A swatch group sits beside its label on one line, even on narrow phones. */
+      /* A swatch group sits beside its label on one line, and drops below it only when the
+         label's longest word doesn't fit. */
       .row:not(.row-stack) > .row-text:has(+ .swatches) {
-        flex-basis: 0;
+        flex-basis: min-content;
       }
 
       .row-sub {
@@ -1049,6 +1050,10 @@
         gap: 16px;
       }
 
+      .logo-row + .icon-btn {
+        margin-left: auto;
+      }
+
       .logo-thumb {
         display: grid;
         place-items: center;
@@ -1164,6 +1169,10 @@
         color: var(--on-surface-variant);
         font-size: 16px;
         line-height: 16px;
+        max-width: calc(100% - 24px);
+        overflow-x: clip;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         pointer-events: none;
         translate: 0 -50%;
         transition:
@@ -2192,7 +2201,6 @@
                 <span class="logo-thumb"><img id="logo-img" alt="" /></span>
                 <button class="btn btn-text state" type="button" data-action="logo">Change</button>
               </div>
-              <span class="row-text"></span>
               <button
                 class="icon-btn state"
                 type="button"
